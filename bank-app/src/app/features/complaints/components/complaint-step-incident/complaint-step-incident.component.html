@@ -1,0 +1,178 @@
+<div class="step-panel">
+
+  <div class="panel-header">
+    <h2>Informations de la réclamation</h2>
+    <p>Identifiez le type d'incident rencontré.</p>
+  </div>
+
+  <ng-container [formGroup]="form">
+
+    <!-- CATEGORY -->
+    <div class="field-group">
+      <label class="field-label">Catégorie <span class="req">*</span></label>
+      <div class="cat-grid">
+        @for (cat of categories; track cat.value) {
+          <button
+            type="button"
+            class="cat-card"
+            [class.sel]="form.get('category')?.value === cat.value"
+            (click)="selectCategory.emit(cat.value)">
+            <span class="cat-icon">{{ cat.icon }}</span>
+            <span class="cat-name">{{ cat.label }}</span>
+            @if (form.get('category')?.value === cat.value) {
+              <span class="cat-check">✓</span>
+            }
+          </button>
+        }
+      </div>
+      @if (submitted && form.get('category')?.errors?.['required']) {
+        <span class="err">Veuillez sélectionner une catégorie.</span>
+      }
+    </div>
+
+    <!-- SUBCATEGORY -->
+    @if (subcategories.length > 0) {
+      <div class="field-group">
+        <label class="field-label">Sous-catégorie <span class="req">*</span></label>
+        <div class="select-wrap">
+          <select formControlName="subcategory">
+            <option value="">-- Sélectionner --</option>
+            @for (sub of subcategories; track sub) {
+              <option [value]="sub">{{ sub }}</option>
+            }
+          </select>
+          <span class="select-arrow">▾</span>
+        </div>
+        @if (submitted && form.get('subcategory')?.errors?.['required']) {
+          <span class="err">Veuillez sélectionner une sous-catégorie.</span>
+        }
+      </div>
+    }
+
+    <!-- CARD SELECTOR (only for Carte bancaire) -->
+    @if (form.get('category')?.value === 'carte') {
+      <div class="field-group">
+        <label class="field-label">Carte concernée <span class="req">*</span></label>
+        <div class="select-wrap">
+          <select formControlName="cardId">
+            <option value="">-- Sélectionner une carte --</option>
+            @for (card of clientCards; track card.id) {
+              <option [value]="card.id">{{ card.label }}</option>
+            }
+          </select>
+          <span class="select-arrow">▾</span>
+        </div>
+      </div>
+    }
+
+    <!-- ACCOUNT SELECTOR -->
+    <div class="field-group">
+      <label class="field-label">Compte concerné <span class="req">*</span></label>
+      <div class="select-wrap">
+        <select formControlName="accountId">
+          <option value="">-- Sélectionner un compte --</option>
+          @for (acc of clientAccounts; track acc.id) {
+            <option [value]="acc.id">{{ acc.label }}</option>
+          }
+        </select>
+        <span class="select-arrow">▾</span>
+      </div>
+      @if (submitted && form.get('accountId')?.errors?.['required']) {
+        <span class="err">Veuillez sélectionner un compte.</span>
+      }
+    </div>
+
+    <!-- DATE + HEURE -->
+    <div class="field-row">
+      <div class="field-group">
+        <label class="field-label">Date de l'incident</label>
+        <input type="date" formControlName="dateIncident" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">Heure de l'incident</label>
+        <input type="time" formControlName="timeIncident" />
+      </div>
+    </div>
+
+    <!-- LOCALISATION -->
+    <div class="field-group">
+      <label class="field-label">Localisation</label>
+      <input
+        type="text"
+        formControlName="location"
+        placeholder="Ex : Tunis Centre, Sfax, Sousse…" />
+    </div>
+
+    <!-- CANAL -->
+    <div class="field-group">
+      <label class="field-label">Canal concerné <span class="req">*</span></label>
+      <div class="chips">
+        @for (ch of channels; track ch.value) {
+          <button
+            type="button"
+            class="chip"
+            [class.sel]="form.get('channel')?.value === ch.value"
+            (click)="selectChannel.emit(ch.value)">
+            {{ ch.icon }} {{ ch.label }}
+          </button>
+        }
+      </div>
+      @if (submitted && form.get('channel')?.errors?.['required']) {
+        <span class="err">Veuillez sélectionner un canal.</span>
+      }
+    </div>
+
+    <!-- AGENCE (if channel = agence) -->
+    @if (form.get('channel')?.value === 'agence') {
+      <div class="field-group">
+        <label class="field-label">Agence concernée</label>
+        <div class="select-wrap">
+          <select formControlName="agencyId">
+            <option value="">-- Sélectionner une agence --</option>
+            @for (ag of agencies; track ag.value) {
+              <option [value]="ag.value">{{ ag.label }}</option>
+            }
+          </select>
+          <span class="select-arrow">▾</span>
+        </div>
+      </div>
+    }
+
+    <!-- IMPACT FINANCIER -->
+    <div class="field-group">
+      <label class="field-label">Impact financier</label>
+      <div class="toggle-row">
+        <button
+          type="button"
+          class="toggle-btn"
+          [class.on]="form.get('financialImpact')?.value === true"
+          (click)="setFinancialImpact.emit(true)">
+          Oui
+        </button>
+        <button
+          type="button"
+          class="toggle-btn"
+          [class.on]="form.get('financialImpact')?.value === false"
+          (click)="setFinancialImpact.emit(false)">
+          Non
+        </button>
+      </div>
+    </div>
+
+    @if (form.get('financialImpact')?.value === true) {
+      <div class="field-group">
+        <label class="field-label">Montant concerné (TND)</label>
+        <div class="amount-wrap">
+          <input
+            type="number"
+            formControlName="amount"
+            placeholder="0.000"
+            min="0"
+            step="0.001" />
+          <span class="amount-unit">TND</span>
+        </div>
+      </div>
+    }
+
+  </ng-container>
+</div>

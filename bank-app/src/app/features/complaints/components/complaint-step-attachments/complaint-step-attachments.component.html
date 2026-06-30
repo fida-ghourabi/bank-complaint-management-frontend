@@ -1,0 +1,45 @@
+<div class="step-panel">
+
+  <div class="panel-header">
+    <h2>Pièces justificatives</h2>
+    <p>Joignez tout document qui appuie votre réclamation (relevé, capture, reçu…).</p>
+  </div>
+
+  <div
+    class="drop-zone"
+    [class.drag-on]="dragOver"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave()"
+    (drop)="onDrop($event)"
+    (click)="fileInput.click()">
+    <div class="drop-icon">↑</div>
+    <p class="drop-title">Déposez vos fichiers ici ou <span class="drop-link">parcourez</span></p>
+    <p class="drop-hint">PDF, PNG, JPG · 5 Mo max · 5 fichiers max</p>
+    <input
+      #fileInput
+      type="file"
+      multiple
+      accept=".pdf,.jpg,.jpeg,.png"
+      hidden
+      (change)="onFileSelect($event)" />
+  </div>
+
+  @if (selectedFiles.length > 0) {
+    <div class="file-list">
+      @for (file of selectedFiles; track file.name; let i = $index) {
+        <div class="file-row">
+          <span class="file-ico">{{ fileIcon(file) }}</span>
+          <div class="file-info">
+            <span class="file-name">{{ file.name }}</span>
+            <span class="file-size">{{ fileSize(file.size) }}</span>
+          </div>
+          <button
+            type="button"
+            class="file-del"
+            (click)="removeFile.emit(i)">✕</button>
+        </div>
+      }
+    </div>
+  }
+
+</div>

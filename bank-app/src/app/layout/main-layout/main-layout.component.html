@@ -1,0 +1,27 @@
+<div class="layout">
+
+  <app-sidebar
+    [collapsed]="!sidebarOpen"
+    [userName]="currentUser.name"
+    [userRole]="currentUser.role"
+    (pageChange)="changePage($event)">
+  </app-sidebar>
+
+  <div
+    class="layout-content"
+    [class.collapsed]="!sidebarOpen">
+
+    <app-topbar
+      [pageTitle]="pageTitle"
+      [userName]="currentUser.name"
+      [userRole]="currentUser.role"
+      (menuClick)="toggleSidebar()">
+    </app-topbar>
+
+    <main class="page-content">
+      <router-outlet></router-outlet>
+    </main>
+
+  </div>
+
+</div>

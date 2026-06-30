@@ -1,0 +1,34 @@
+<div class="step-nav">
+
+  <div class="nav-progress">
+    <div class="nav-bar">
+      <div
+        class="nav-fill"
+        [style.width.%]="(currentStep / (totalSteps - 1)) * 100">
+      </div>
+    </div>
+    <span class="nav-pct">Étape {{ currentStep + 1 }} / {{ totalSteps }}</span>
+  </div>
+
+  <div class="nav-btns">
+    @if (currentStep > 0) {
+      <button type="button" class="btn-outline" (click)="prev.emit()">
+        ← Précédent
+      </button>
+    }
+    @if (currentStep < totalSteps - 1) {
+      <button type="button" class="btn-primary" (click)="next.emit()">
+        Suivant →
+      </button>
+    }
+    @if (currentStep === totalSteps - 1) {
+      <button
+        type="submit"
+        class="btn-primary btn-submit"
+        [disabled]="isSubmitting">
+        {{ isSubmitting ? 'Envoi en cours…' : 'Soumettre la réclamation' }}
+      </button>
+    }
+  </div>
+
+</div>

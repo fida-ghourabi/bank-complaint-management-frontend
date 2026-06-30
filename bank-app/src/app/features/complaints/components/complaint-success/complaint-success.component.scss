@@ -1,0 +1,104 @@
+/* Pas de styles communs à importer — ce composant est indépendant */
+
+.success-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 48px 0;
+}
+
+.success-card {
+  max-width: 480px;
+  width: 100%;
+  background: var(--card);
+  border-radius: var(--r-xl);
+  padding: 48px;
+  text-align: center;
+  box-shadow: var(--sh-lg);
+  border: 1px solid var(--border);
+
+  h2 { font-size: 24px; font-weight: 800; color: var(--text); margin: 20px 0 10px; }
+  p  { color: var(--text-mid); font-size: 14px; line-height: 1.6; margin-bottom: 24px; }
+}
+
+.success-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: #ECFDF5;
+  color: var(--success);
+  font-size: 36px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  box-shadow: 0 0 0 12px rgba(5, 150, 105, 0.06);
+}
+
+.ref-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px;
+  border-radius: var(--r-md);
+  background: var(--gold-pale);
+  border: 1px dashed var(--gold);
+  margin-bottom: 28px;
+}
+
+.ref-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-light);
+}
+
+.ref-val {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.success-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.btn-primary {
+  flex: 1;
+  padding: 13px 28px;
+  border-radius: var(--r-md);
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  color: #fff;
+  background: linear-gradient(135deg, var(--primary), var(--primary-mid));
+  transition: opacity 0.2s, transform 0.15s;
+
+  &:hover { opacity: 0.9; transform: translateY(-1px); }
+}
+
+.btn-outline {
+  flex: 1;
+  padding: 13px 24px;
+  border-radius: var(--r-md);
+  border: 1.5px solid var(--border);
+  background: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--text-mid);
+  transition: border-color 0.2s, color 0.2s;
+
+  &:hover { border-color: var(--gold); color: var(--text); }
+}
+
+@media (max-width: 600px) {
+  .success-card    { padding: 32px 24px; }
+  .success-actions { flex-direction: column; }
+}

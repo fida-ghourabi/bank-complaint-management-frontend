@@ -1,0 +1,122 @@
+// ═══════════════════════════════════════════════════════════════
+// _forms.scss — styles communs à tous les step-components
+// Usage : @use '../forms' as *;
+// ═══════════════════════════════════════════════════════════════
+
+/* ── Panel ─────────────────────────────────────────────────── */
+
+.step-panel {
+  padding: 36px 40px;
+}
+
+.panel-header {
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+
+  h2 {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  p {
+    color: var(--text-mid);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+}
+
+/* ── Layout champs ─────────────────────────────────────────── */
+
+.field-group {
+  margin-bottom: 24px;
+  &:last-child { margin-bottom: 0; }
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+  letter-spacing: 0.01em;
+}
+
+.req {
+  color: var(--danger);
+  margin-left: 2px;
+} 
+
+/* ── Base commune — TOUS les champs de saisie ──────────────── */
+// box-sizing: border-box garantit que padding + border
+// ne font jamais dépasser la largeur déclarée (100%).
+// La hauteur est fixée via padding vertical identique (13px)
+// pour tous les éléments, y compris date/time qui ont
+// leur propre rendu natif.
+
+%field-base {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  height: 48px;              // hauteur fixe identique pour TOUS
+  padding: 0 16px;           // padding horizontal uniquement
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-md);
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text);
+  background: #fff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  appearance: none;
+  -webkit-appearance: none;
+
+  &:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 4px rgba(196, 154, 74, 0.12);
+  }
+
+  &::placeholder { color: var(--text-light); }
+}
+
+input[type=text],
+input[type=date],
+input[type=time],
+input[type=number],
+select {
+  @extend %field-base;
+}
+
+textarea {
+  @extend %field-base;
+  height: auto;              // textarea n'a pas de hauteur fixe
+  padding: 13px 16px;        // padding vertical pour textarea
+  resize: vertical;
+  line-height: 1.5;
+}
+
+/* ── Erreur ────────────────────────────────────────────────── */
+
+.err {
+  display: block;
+  font-size: 12px;
+  color: var(--danger);
+  margin-top: 6px;
+  font-weight: 500;
+}
+
+/* ── Responsive commun ─────────────────────────────────────── */
+
+@media (max-width: 600px) {
+  .step-panel { padding: 24px 20px; }
+  .field-row  { grid-template-columns: 1fr; }
+}

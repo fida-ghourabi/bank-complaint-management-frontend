@@ -1,0 +1,169 @@
+@use '../../styles/create-complaint.shared' as *;
+
+/* ── Select wrapper ────────────────────────────────────────── */
+
+.select-wrap {
+  position: relative;
+
+  select { padding-right: 40px; cursor: pointer; }
+
+  .select-arrow {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--text-light);
+    font-size: 13px;
+    line-height: 1;
+  }
+}
+
+/* ── Amount wrapper ────────────────────────────────────────── */
+
+.amount-wrap {
+  position: relative;
+
+  input[type=number] { padding-right: 56px; }
+
+  .amount-unit {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-mid);
+    pointer-events: none;
+    line-height: 1;
+  }
+}
+
+/* ── Category cards ────────────────────────────────────────── */
+
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.cat-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 12px;
+  border-radius: var(--r-md);
+  border: 1.5px solid var(--border);
+  background: #fff;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  text-align: center;
+
+  &:hover {
+    border-color: var(--gold);
+    transform: translateY(-2px);
+    box-shadow: var(--sh-sm);
+  }
+
+  &.sel {
+    border-color: var(--gold);
+    background: var(--gold-pale);
+  }
+}
+
+.cat-icon { font-size: 24px; }
+
+.cat-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.cat-check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Chips (canal) ─────────────────────────────────────────── */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chip {
+  height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--text-mid);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: border-color 0.2s, color 0.2s;
+
+  &:hover { border-color: var(--gold); color: var(--text); }
+
+  &.sel {
+    border-color: var(--gold);
+    background: var(--gold-pale);
+    color: var(--text);
+  }
+}
+
+/* ── Toggle Oui / Non ──────────────────────────────────────── */
+
+.toggle-row { display: flex; gap: 10px; }
+
+.toggle-btn {
+  height: 48px;
+  padding: 0 28px;
+  border-radius: var(--r-sm);
+  border: 1.5px solid var(--border);
+  background: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--text-mid);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+
+  &.on {
+    border-color: var(--gold);
+    background: var(--gold-pale);
+    color: var(--text);
+  }
+}
+
+/* ── Responsive ────────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .cat-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .cat-grid { grid-template-columns: repeat(2, 1fr); }
+}

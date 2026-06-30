@@ -1,0 +1,106 @@
+/* Pas de styles communs à importer — ce composant est indépendant */
+
+.hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 32px;
+  padding: 40px 48px;
+  border-radius: var(--r-xl);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-mid) 60%, var(--primary-light) 100%);
+  margin-bottom: 36px;
+  position: relative;
+  overflow: hidden;
+
+  &::after {
+    content: '';
+    position: absolute;
+    right: -120px;
+    top: -120px;
+    width: 400px;
+    height: 400px;
+    border-radius: 50%;
+    background: rgba(196, 154, 74, 0.10);
+    pointer-events: none;
+  }
+}
+
+.hero-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  margin-bottom: 14px;
+}
+
+.hero h1 {
+  font-size: 38px;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.1;
+  margin-bottom: 12px;
+}
+
+.hero-sub {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 15px;
+  line-height: 1.65;
+  max-width: 520px;
+}
+
+.hero-sla {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: var(--r-lg);
+  padding: 20px 28px;
+  backdrop-filter: blur(10px);
+}
+
+.sla-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 24px;
+}
+
+.sla-val {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--gold-light);
+  line-height: 1;
+}
+
+.sla-lbl {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.65);
+  margin-top: 4px;
+  letter-spacing: 0.06em;
+}
+
+.sla-sep {
+  width: 1px;
+  height: 40px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/////////////////////////////////////
+@media (max-width: 900px) {
+  .hero { flex-direction: column; padding: 32px; }
+}
+
+@media (max-width: 600px) {
+  .hero h1  { font-size: 28px; }
+  .hero-sla { width: 100%; justify-content: center; }
+}
+
+/////////////////////////////////////

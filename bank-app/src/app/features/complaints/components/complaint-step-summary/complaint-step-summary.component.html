@@ -1,0 +1,73 @@
+<div class="step-panel">
+
+  <div class="panel-header">
+    <h2>Récapitulatif</h2>
+    <p>Vérifiez les informations avant de soumettre.</p>
+  </div>
+
+  <div class="recap-grid">
+
+    <div class="recap-block">
+      <h4>Incident</h4>
+      <div class="recap-row">
+        <span>Catégorie</span>
+        <strong>{{ selectedCategory?.label || '—' }}</strong>
+      </div>
+      <div class="recap-row">
+        <span>Sous-catégorie</span>
+        <strong>{{ form.get('subcategory')?.value || '—' }}</strong>
+      </div>
+      <div class="recap-row">
+        <span>Compte</span>
+        <strong>{{ selectedAccount?.label || '—' }}</strong>
+      </div>
+      @if (form.get('category')?.value === 'carte') {
+        <div class="recap-row">
+          <span>Carte</span>
+          <strong>{{ selectedCard?.label || '—' }}</strong>
+        </div>
+      }
+      <div class="recap-row">
+        <span>Date</span>
+        <strong>{{ form.get('dateIncident')?.value || '—' }}</strong>
+      </div>
+      <div class="recap-row">
+        <span>Heure</span>
+        <strong>{{ form.get('timeIncident')?.value || '—' }}</strong>
+      </div>
+      <div class="recap-row">
+        <span>Canal</span>
+        <strong>{{ selectedChannel?.label || '—' }}</strong>
+      </div>
+      @if (form.get('financialImpact')?.value === true) {
+        <div class="recap-row">
+          <span>Montant</span>
+          <strong>{{ form.get('amount')?.value | number:'1.3-3' }} TND</strong>
+        </div>
+      }
+    </div>
+
+    <div class="recap-block">
+      <h4>Demande</h4>
+      <div class="recap-row">
+        <span>Objet</span>
+        <strong>{{ form.get('subject')?.value || '—' }}</strong>
+      </div>
+      <div class="recap-row">
+        <span>Priorité</span>
+        <strong>{{ form.get('priority')?.value }}</strong>
+      </div>
+      <div class="recap-row">
+        <span>Documents</span>
+        <strong>{{ filesCount }} fichier(s)</strong>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="recap-desc">
+    <h4>Description</h4>
+    <p>{{ form.get('description')?.value || '—' }}</p>
+  </div>
+
+</div>

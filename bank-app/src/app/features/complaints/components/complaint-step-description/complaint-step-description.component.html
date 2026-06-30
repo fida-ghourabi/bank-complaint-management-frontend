@@ -1,0 +1,68 @@
+<div class="step-panel">
+
+  <div class="panel-header">
+    <h2>Description de l'incident</h2>
+    <p>Plus votre description est précise, plus le traitement sera rapide.</p>
+  </div>
+
+  <ng-container [formGroup]="form">
+
+    <div class="field-group">
+      <label class="field-label">Objet <span class="req">*</span></label>
+      <input
+        type="text"
+        formControlName="subject"
+        placeholder="Ex : Virement non reçu le 18/06/2025" />
+      @if (submitted && form.get('subject')?.errors?.['required']) {
+        <span class="err">L'objet est obligatoire.</span>
+      }
+      @if (submitted && form.get('subject')?.errors?.['minlength']) {
+        <span class="err">Minimum 6 caractères.</span>
+      }
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Description détaillée <span class="req">*</span></label>
+      <textarea
+        rows="9"
+        formControlName="description"
+        placeholder="Décrivez les circonstances, les étapes déjà effectuées, toute information utile…">
+      </textarea>
+      <div class="textarea-footer">
+        <span>Soyez précis pour accélérer le traitement</span>
+        <span [class.warn]="descriptionLength > 1800">
+          {{ descriptionLength }} / 2000
+        </span>
+      </div>
+      @if (submitted && form.get('description')?.errors?.['required']) {
+        <span class="err">La description est obligatoire.</span>
+      }
+      @if (submitted && form.get('description')?.errors?.['minlength']) {
+        <span class="err">Minimum 30 caractères.</span>
+      }
+    </div>
+
+    <!-- PRIORITY -->
+    <div class="field-group">
+      <label class="field-label">Priorité</label>
+      <div class="priority-list">
+        @for (p of priorities; track p.value) {
+          <button
+            type="button"
+            class="priority-card"
+            [class.sel]="form.get('priority')?.value === p.value"
+            [attr.data-prio]="p.value"
+            (click)="selectPriority.emit(p.value)">
+            <span class="prio-dot" [attr.data-prio]="p.value"></span>
+            <div class="prio-text">
+              <span class="prio-name">{{ p.label }}</span>
+              <small>{{ p.description }}</small>
+            </div>
+            <span class="prio-sla">{{ p.sla }}</span>
+          </button>
+        }
+      </div>
+    </div>
+
+  </ng-container>
+</div>

@@ -1,0 +1,72 @@
+@use '../../styles/create-complaint.shared' as *;
+
+/* ── Textarea footer ───────────────────────────────────────── */
+
+.textarea-footer {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-light);
+  margin-top: 8px;
+
+  .warn { color: var(--warn); font-weight: 600; }
+}
+
+/* ── Priority cards ────────────────────────────────────────── */
+
+.priority-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.priority-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: var(--r-md);
+  border: 1.5px solid var(--border);
+  background: #fff;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  text-align: left;
+
+  &:hover { border-color: var(--gold); }
+
+  &.sel {
+    border-color: var(--gold);
+    background: var(--gold-pale);
+  }
+}
+
+.prio-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+
+  &[data-prio='normale']  { background: var(--success); }
+  &[data-prio='urgente']  { background: var(--warn); }
+  &[data-prio='critique'] { background: var(--danger); }
+}
+
+.prio-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  .prio-name { font-size: 14px; font-weight: 700; color: var(--text); }
+  small      { font-size: 12px; color: var(--text-light); }
+}
+
+.prio-sla {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-light);
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--bg);
+}

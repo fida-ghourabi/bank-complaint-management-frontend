@@ -1,0 +1,90 @@
+/* Pas de styles communs à importer — ce composant est indépendant */
+
+.stepper {
+  display: flex;
+  align-items: center;
+  margin-bottom: 28px;
+  background: var(--card);
+  border-radius: var(--r-lg);
+  padding: 20px 28px;
+  box-shadow: var(--sh-sm);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+}
+
+.step-item {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+
+.step-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+  background: var(--border);
+  color: var(--text-light);
+  transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+
+  .step-item.active & {
+    background: linear-gradient(135deg, var(--primary), var(--primary-mid));
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(7, 26, 25, 0.3);
+  }
+
+  .step-item.done & {
+    background: var(--gold);
+    color: #fff;
+  }
+}
+
+.step-check { font-size: 16px; }
+
+.step-meta {
+  display: flex;
+  flex-direction: column;
+  margin-left: 12px;
+}
+
+.step-num {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-light);
+
+  .step-item.active & { color: var(--gold); }
+}
+
+.step-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-mid);
+  white-space: nowrap;
+
+  .step-item.active & { color: var(--text); }
+}
+
+.step-line {
+  flex: 1;
+  height: 2px;
+  background: var(--border);
+  margin: 0 16px;
+  border-radius: 2px;
+  transition: background 0.3s;
+
+  &.done { background: var(--gold); }
+}
+
+@media (max-width: 900px) {
+  .stepper    { padding: 16px; }
+  .step-label { display: none; }
+}

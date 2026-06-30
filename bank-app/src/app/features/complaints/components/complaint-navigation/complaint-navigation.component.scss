@@ -1,0 +1,90 @@
+/* Pas de styles communs à importer — ce composant est indépendant */
+
+.step-nav {
+  margin-top: 20px;
+  background: var(--card);
+  border-radius: var(--r-xl);
+  border: 1px solid var(--border);
+  box-shadow: var(--sh-sm);
+  padding: 20px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.nav-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.nav-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.nav-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-light));
+  transition: width 0.35s ease;
+}
+
+.nav-pct {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-light);
+}
+
+.nav-btns {
+  display: flex;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.btn-primary {
+  padding: 13px 28px;
+  border-radius: var(--r-md);
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  color: #fff;
+  background: linear-gradient(135deg, var(--primary), var(--primary-mid));
+  transition: opacity 0.2s, transform 0.15s;
+
+  &:hover { opacity: 0.9; transform: translateY(-1px); }
+  &:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+}
+
+.btn-submit {
+  padding: 13px 36px;
+  background: linear-gradient(135deg, var(--gold), #B8893E);
+}
+
+.btn-outline {
+  padding: 13px 24px;
+  border-radius: var(--r-md);
+  border: 1.5px solid var(--border);
+  background: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--text-mid);
+  transition: border-color 0.2s, color 0.2s;
+
+  &:hover { border-color: var(--gold); color: var(--text); }
+}
+
+@media (max-width: 600px) {
+  .step-nav  { flex-direction: column; }
+  .nav-btns  { width: 100%; }
+  .btn-primary,
+  .btn-outline { width: 100%; text-align: center; }
+}

@@ -1,0 +1,36 @@
+.layout {
+  min-height: 100vh;
+  background: var(--stb-paper-50, #F8F6F1);
+}
+
+.layout-content {
+  margin-left: 264px;
+  min-height: 100vh;
+
+  display: flex;
+  flex-direction: column;
+
+  transition: margin-left .32s var(--stb-ease, cubic-bezier(.4, 0, .2, 1));
+}
+
+.layout-content.collapsed {
+  margin-left: 80px;
+}
+
+.page-content {
+  flex: 1;
+  padding: 28px;
+  background: var(--stb-paper-50, #F8F6F1);
+}
+
+@media (max-width: 640px) {
+  .page-content {
+    padding: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layout-content {
+    transition: none !important;
+  }
+}

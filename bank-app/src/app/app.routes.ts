@@ -1,0 +1,41 @@
+import { Routes } from '@angular/router';
+import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
+
+export const routes: Routes = [
+    {
+        path: '',
+        redirectTo: 'auth/login',
+        pathMatch: 'full'
+    },
+    {
+        path: 'auth',
+        loadChildren: () =>
+            import('./features/auth/auth.routes')
+                .then(m => m.AUTH_ROUTES)
+    },
+    
+    {
+    path: '',
+    component: MainLayoutComponent,
+
+    children: [
+
+     
+
+      {
+        path: 'complaints',
+        loadChildren: () =>
+          import('./features/complaints/complaints.routes')
+            .then(m => m.COMPLAINT_ROUTES)
+      },
+      {
+        path: 'management',
+        loadChildren: () =>
+          import('./features/agent/agent.routes')
+            .then(m => m.AGENT_ROUTES)
+      },
+
+
+    ]
+  }
+];

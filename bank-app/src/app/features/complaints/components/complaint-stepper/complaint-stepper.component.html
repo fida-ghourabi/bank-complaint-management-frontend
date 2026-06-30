@@ -1,0 +1,23 @@
+<div class="stepper">
+  @for (step of steps; track step.id; let i = $index) {
+    <div
+      class="step-item"
+      [class.active]="currentStep === i"
+      [class.done]="currentStep > i">
+      <div class="step-circle">
+        @if (currentStep > i) {
+          <span class="step-check">✓</span>
+        } @else {
+          <span>{{ i + 1 }}</span>
+        }
+      </div>
+      <div class="step-meta">
+        <span class="step-num">Étape {{ i + 1 }}</span>
+        <span class="step-label">{{ step.label }}</span>
+      </div>
+      @if (i < steps.length - 1) {
+        <div class="step-line" [class.done]="currentStep > i"></div>
+      }
+    </div>
+  }
+</div>

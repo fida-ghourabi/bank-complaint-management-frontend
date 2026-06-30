@@ -1,0 +1,77 @@
+<div class="complaint-page">
+
+  <!-- HERO -->
+  <app-complaint-hero />
+
+  <!-- SUCCESS -->
+  @if (submitSuccess) {
+    <app-complaint-success
+      [referenceNumber]="referenceNumber"
+      (newComplaint)="onNewComplaint()"
+      (goToList)="onGoToList()" />
+  }
+
+  <!-- STEPPER + FORM -->
+  @if (!submitSuccess) {
+
+    <app-complaint-stepper
+      [steps]="steps"
+      [currentStep]="currentStep" />
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+      <div class="step-body">
+
+        @if (currentStep === 0) {
+          <app-complaint-step-incident
+            [form]="form"
+            [submitted]="submitted"
+            [categories]="categories"
+            [channels]="channels"
+            [clientAccounts]="clientAccounts"
+            [clientCards]="clientCards"
+            [agencies]="agencies"
+            [subcategories]="subcategories"
+            (selectCategory)="onSelectCategory($event)"
+            (selectChannel)="onSelectChannel($event)"
+            (setFinancialImpact)="onSetFinancialImpact($event)" />
+        }
+
+        @if (currentStep === 1) {
+          <app-complaint-step-description
+            [form]="form"
+            [submitted]="submitted"
+            [priorities]="priorities"
+            (selectPriority)="onSelectPriority($event)" />
+        }
+
+        @if (currentStep === 2) {
+          <app-complaint-step-attachments
+            [selectedFiles]="selectedFiles"
+            (filesAdded)="onFilesAdded($event)"
+            (removeFile)="onRemoveFile($event)" />
+        }
+
+        @if (currentStep === 3) {
+          <app-complaint-step-summary
+            [form]="form"
+            [selectedCategory]="selectedCategory"
+            [selectedChannel]="selectedChannel"
+            [selectedAccount]="selectedAccount"
+            [selectedCard]="selectedCard"
+            [filesCount]="selectedFiles.length" />
+        }
+
+      </div>
+
+      <app-complaint-navigation
+        [currentStep]="currentStep"
+        [totalSteps]="steps.length"
+        [isSubmitting]="isSubmitting"
+        (prev)="prevStep()"
+        (next)="nextStep()" />
+
+    </form>
+  }
+
+</div>
