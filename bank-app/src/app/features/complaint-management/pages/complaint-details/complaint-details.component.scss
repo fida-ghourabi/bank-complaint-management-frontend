@@ -114,7 +114,9 @@ input, select, textarea { font-family: inherit; }
   letter-spacing: .08em; color: var(--ink-3); margin-right: 4px;
 }
 
-.actions-btns { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 1; }
+.actions-btns {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 1;
+}
 
 .action-btn {
   display: inline-flex; align-items: center; gap: 6px;
@@ -130,11 +132,21 @@ input, select, textarea { font-family: inherit; }
 .btn-close   { background: #F1EFE8; color: #444441; border-color: #D3D1C7; }
 .btn-reject  { background: var(--danger-bg);  color: #791F1F; border-color: var(--danger-bd);  }
 
-.prio-select-wrap {
+/* ── Groupe des selects : conteneur unique poussé à droite ── */
+.actions-selects {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.prio-select-wrap,
+.agent-select-wrap,
+.tranfert-select-wrap {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 7px 10px; border-radius: var(--r);
   border: 1.5px solid var(--border); background: var(--surface-2);
-  margin-left: auto;
   i:first-child { font-size: 14px; color: var(--ink-3); }
   i:last-child  { font-size: 12px; color: var(--ink-3); pointer-events: none; }
   select {
@@ -488,4 +500,13 @@ input, select, textarea { font-family: inherit; }
 
 @media (max-width: 900px) {
   .detail-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+  .actions-bar { flex-direction: column; align-items: stretch; }
+  .actions-btns { flex-direction: column; align-items: stretch; }
+  .actions-selects { margin-left: 0; width: 100%; flex-direction: column; align-items: stretch; }
+  .prio-select-wrap,
+  .agent-select-wrap,
+  .tranfert-select-wrap { width: 100%; }
 }

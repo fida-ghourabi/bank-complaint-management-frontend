@@ -2,13 +2,13 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 
-import { CategoryOption } from '../../models/category-option.model';
+import { CategoryOption } from '../../../../shared/models/category-option.model';
 import { ChannelOption } from '../../models/channel-option.model';
 import { AccountOption } from '../../models/account.model';
 import { CardOption } from '../../models/card.model';
 import { AgencyOption } from '../../models/agency.model';
-import { ComplaintCategory } from '../../enums/complaint-category.enum';
-import { ComplaintChannel } from '../../enums/complaint-channel.enum';
+import { ComplaintCategory } from '../../../../shared/enums/complaint-category.enum';
+import { ComplaintChannel } from '../../../../shared/enums/complaint-channel.enum';
 
 @Component({
   selector: 'app-complaint-step-incident',

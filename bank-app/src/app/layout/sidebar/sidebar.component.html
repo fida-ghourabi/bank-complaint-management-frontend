@@ -1,77 +1,81 @@
 <aside class="sidebar" [class.collapsed]="collapsed">
 
-  <!-- LOGO -->
-  <div class="logo">
+  <div class="sidebar-inner">
 
-    <div class="logo-seal" aria-hidden="true">
-      <svg viewBox="0 0 24 28" fill="none">
-        <path d="M3 9.5L12 4l9 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M4 9.5h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-        <path d="M6 9.5v8.5M10 9.5v8.5M14 9.5v8.5M18 9.5v8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-        <path d="M3 20.5h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-      </svg>
-    </div>
+    <!-- LOGO -->
+    <div class="logo">
 
-    @if (!collapsed) {
-      <div class="logo-text">
-        <h3>STB</h3>
-        <span>Espace Réclamations</span>
+      <div class="logo-seal" aria-hidden="true">
+        <svg viewBox="0 0 24 28" fill="none">
+          <path d="M3 9.5L12 4l9 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4 9.5h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M6 9.5v8.5M10 9.5v8.5M14 9.5v8.5M18 9.5v8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M3 20.5h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
       </div>
-    }
 
-  </div>
-
-  <!-- MENU -->
-  <nav class="menu" aria-label="Navigation principale">
-
-    @for (item of navItems; track item.label) {
-
-      <button
-        type="button"
-        class="menu-item"
-        [class.active]="item.active"
-        [attr.title]="collapsed ? item.label : null"
-        [attr.aria-current]="item.active ? 'page' : null"
-        (click)="setActive(item)">
-
-        <lucide-icon [img]="item.icon"></lucide-icon>
-
-        @if (!collapsed) {
-          <span>{{ item.label }}</span>
-        }
-
-      </button>
-
-    }
-
-  </nav>
-
-  <!-- FOOTER -->
-  <div class="sidebar-footer">
-
-    <div class="user" [attr.title]="collapsed ? userName : null">
-      <div class="avatar">{{ initials }}</div>
       @if (!collapsed) {
-        <div class="user-info">
-          <span class="user-name">{{ userName }}</span>
-          <span class="user-client">{{ userRole }}</span>
+        <div class="logo-text">
+          <h3>STB</h3>
+          <span>Espace Réclamations</span>
         </div>
       }
+
     </div>
 
-    <button type="button" class="footer-item" [attr.title]="collapsed ? 'Mon profil' : null">
-      <lucide-icon [img]="User"></lucide-icon>
-      @if (!collapsed) {
-        <span>Mon profil</span>
-      }
-    </button>
+    <!-- MENU -->
+    <nav class="menu" aria-label="Navigation principale">
 
-    <button type="button" class="footer-item logout" [attr.title]="collapsed ? 'Déconnexion' : null">
-      <lucide-icon [img]="LogOut"></lucide-icon>
-      @if (!collapsed) {
-        <span>Déconnexion</span>
+      @for (item of navItems; track item.label) {
+
+        <button
+          type="button"
+          class="menu-item"
+          [class.active]="item.active"
+          [attr.title]="collapsed ? item.label : null"
+          [attr.aria-current]="item.active ? 'page' : null"
+          (click)="setActive(item)">
+
+          <lucide-icon [img]="item.icon"></lucide-icon>
+
+          @if (!collapsed) {
+            <span>{{ item.label }}</span>
+          }
+
+        </button>
+
       }
-    </button>
+
+    </nav>
+
+    <!-- FOOTER (profil / déconnexion) — toujours visible en bas -->
+    <div class="sidebar-footer">
+
+      <div class="user" [attr.title]="collapsed ? userName : null">
+        <div class="avatar">{{ initials }}</div>
+        @if (!collapsed) {
+          <div class="user-info">
+            <span class="user-name">{{ userName }}</span>
+            <span class="user-client">{{ userRole }}</span>
+          </div>
+        }
+      </div>
+
+      <button type="button" class="footer-item" [attr.title]="collapsed ? 'Mon profil' : null">
+        <lucide-icon [img]="User"></lucide-icon>
+        @if (!collapsed) {
+          <span>Mon profil</span>
+        }
+      </button>
+
+      <button type="button" class="footer-item logout" [attr.title]="collapsed ? 'Déconnexion' : null">
+        <lucide-icon [img]="LogOut"></lucide-icon>
+        @if (!collapsed) {
+          <span>Déconnexion</span>
+        }
+      </button>
+
+    </div>
 
   </div>
 

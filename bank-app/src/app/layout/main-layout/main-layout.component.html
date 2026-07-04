@@ -1,27 +1,33 @@
 <div class="layout">
 
-  <app-sidebar
-    [collapsed]="!sidebarOpen"
-    [userName]="currentUser.name"
-    [userRole]="currentUser.role"
-    (pageChange)="changePage($event)">
-  </app-sidebar>
+  <div class="layout-body">
 
-  <div
-    class="layout-content"
-    [class.collapsed]="!sidebarOpen">
-
-    <app-topbar
-      [pageTitle]="pageTitle"
+    <app-sidebar
+      [collapsed]="!sidebarOpen"
       [userName]="currentUser.name"
       [userRole]="currentUser.role"
-      (menuClick)="toggleSidebar()">
-    </app-topbar>
+      (pageChange)="changePage($event)">
+    </app-sidebar>
 
-    <main class="page-content">
-      <router-outlet></router-outlet>
-    </main>
+    <div
+      class="layout-content"
+      [class.collapsed]="!sidebarOpen">
+
+      <app-topbar
+        [pageTitle]="pageTitle"
+        [userName]="currentUser.name"
+        [userRole]="currentUser.role"
+        (menuClick)="toggleSidebar()">
+      </app-topbar>
+
+      <main class="page-content">
+        <router-outlet></router-outlet>
+      </main>
+
+    </div>
 
   </div>
+
+  <app-footer></app-footer>
 
 </div>

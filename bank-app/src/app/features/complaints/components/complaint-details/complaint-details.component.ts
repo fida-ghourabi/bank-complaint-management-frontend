@@ -4,15 +4,15 @@ import { FormsModule } from '@angular/forms';
 
 
 
-import { ComplaintCategory } from '../../enums/complaint-category.enum';
-import { ComplaintPriority } from '../../enums/complaint-priority.enum';
-import { ComplaintStatus }   from '../../enums/complaint-status.enum';
-import { Complaint }         from '../../models/complaint.model';
-import { StepItem }          from '../../models/step-item.model';
-import { CategoryOption }    from '../../models/category-option.model';
-import { CATEGORIES }        from '../../data/categories.data';
-import { NORMALFLOW }        from '../../constants/normalFlow.constants';
-import { STATUS_ORDER }      from '../../constants/statusOrder.constants';
+import { ComplaintCategory } from '../../../../shared/enums/complaint-category.enum';
+import { ComplaintPriority } from '../../../../shared/enums/complaint-priority.enum';
+import { ComplaintStatus }   from '../../../../shared/enums/complaint-status.enum';
+import { Complaint }         from '../../../../shared/models/complaint.model';
+import { StepItem }          from '../../../../shared/models/step-item.model';
+import { CategoryOption }    from '../../../../shared/models/category-option.model';
+import { CATEGORIES }        from '../../../../shared/data/categories.data';
+import { NORMALFLOW }        from '../../../../shared/constants/normalFlow.constants';
+import { STATUS_ORDER }      from '../../../../shared/constants/statusOrder.constants';
 
 @Component({
   selector:    'app-complaint-details',

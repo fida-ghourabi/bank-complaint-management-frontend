@@ -1,17 +1,17 @@
 <div class="recs-page">
- <!-- ── HEADER BAND ── -->
-    <div class="hband">
-      <div class="hband-left">
-        <span class="hband-eyebrow">STB · Espace client</span>
-        <h1>Mes réclamations</h1>
-        <p class="hband-sub">Suivez vos dossiers en temps réel</p>
-      </div>
-      <button class="btn-new" (click)="goToCreate()">
-        <i class="ti ti-plus" aria-hidden="true"></i>
-        Nouvelle réclamation
-      </button>
+  <!-- ── HEADER BAND ── -->
+  <div class="hband">
+    <div class="hband-left">
+      <span class="hband-eyebrow">STB · Espace client</span>
+      <h1>Mes réclamations</h1>
+      <p class="hband-sub">Suivez vos dossiers en temps réel</p>
     </div>
-    
+    <button class="btn-new" (click)="goToCreate()">
+      <i class="ti ti-plus" aria-hidden="true"></i>
+      Nouvelle réclamation
+    </button>
+  </div>
+
   <!-- ══════════ DETAIL VIEW ══════════ -->
   @if (detail) {
     <app-complaint-details
@@ -22,33 +22,54 @@
   <!-- ══════════ LIST VIEW ══════════ -->
   @if (!detail) {
 
-   
-
     <!-- ── KPI ROW ── -->
     <div class="kpi-row">
       <button class="kpi" [class.act]="!activeStatus" (click)="setStatus(null)">
-        <span class="kpi-n">{{ complaints.length }}</span>
-        <span class="kpi-l">Total</span>
+        <div class="kpi-icon kpi-icon-total"><i class="ti ti-files" aria-hidden="true"></i></div>
+        <div class="kpi-info">
+          <span class="kpi-n">{{ complaints.length }}</span>
+          <span class="kpi-l">Total</span>
+        </div>
       </button>
+
       <button class="kpi k-open" [class.act]="activeStatus===ComplaintStatus.OUVERTE" (click)="setStatus(ComplaintStatus.OUVERTE)">
-        <span class="kpi-n">{{ count(ComplaintStatus.OUVERTE) }}</span>
-        <span class="kpi-l">Ouvertes</span>
+        <div class="kpi-icon kpi-icon-open"><i class="ti ti-mail-opened" aria-hidden="true"></i></div>
+        <div class="kpi-info">
+          <span class="kpi-n">{{ count(ComplaintStatus.OUVERTE) }}</span>
+          <span class="kpi-l">Ouvertes</span>
+        </div>
       </button>
+
       <button class="kpi k-prog" [class.act]="activeStatus===ComplaintStatus.ENCOURS" (click)="setStatus(ComplaintStatus.ENCOURS)">
-        <span class="kpi-n">{{ count(ComplaintStatus.ENCOURS) }}</span>
-        <span class="kpi-l">En cours</span>
+        <div class="kpi-icon kpi-icon-prog"><i class="ti ti-loader-2" aria-hidden="true"></i></div>
+        <div class="kpi-info">
+          <span class="kpi-n">{{ count(ComplaintStatus.ENCOURS) }}</span>
+          <span class="kpi-l">En cours</span>
+        </div>
       </button>
+
       <button class="kpi k-done" [class.act]="activeStatus===ComplaintStatus.RESOLUE" (click)="setStatus(ComplaintStatus.RESOLUE)">
-        <span class="kpi-n">{{ count(ComplaintStatus.RESOLUE) }}</span>
-        <span class="kpi-l">Résolues</span>
+        <div class="kpi-icon kpi-icon-done"><i class="ti ti-circle-check" aria-hidden="true"></i></div>
+        <div class="kpi-info">
+          <span class="kpi-n">{{ count(ComplaintStatus.RESOLUE) }}</span>
+          <span class="kpi-l">Résolues</span>
+        </div>
       </button>
+
       <button class="kpi k-clo" [class.act]="activeStatus===ComplaintStatus.CLOTUREE" (click)="setStatus(ComplaintStatus.CLOTUREE)">
-        <span class="kpi-n">{{ count(ComplaintStatus.CLOTUREE) }}</span>
-        <span class="kpi-l">Clôturées</span>
+        <div class="kpi-icon kpi-icon-clo"><i class="ti ti-lock" aria-hidden="true"></i></div>
+        <div class="kpi-info">
+          <span class="kpi-n">{{ count(ComplaintStatus.CLOTUREE) }}</span>
+          <span class="kpi-l">Clôturées</span>
+        </div>
       </button>
+
       <button class="kpi k-rej" [class.act]="activeStatus===ComplaintStatus.REJETEE" (click)="setStatus(ComplaintStatus.REJETEE)">
-        <span class="kpi-n">{{ count(ComplaintStatus.REJETEE) }}</span>
-        <span class="kpi-l">Rejetées</span>
+        <div class="kpi-icon kpi-icon-rej"><i class="ti ti-ban" aria-hidden="true"></i></div>
+        <div class="kpi-info">
+          <span class="kpi-n">{{ count(ComplaintStatus.REJETEE) }}</span>
+          <span class="kpi-l">Rejetées</span>
+        </div>
       </button>
     </div>
 

@@ -4,25 +4,25 @@ import { FormsModule } from '@angular/forms';
 
 import { ComplaintDetailsComponent } from '../complaint-details/complaint-details.component';
 
-import { ComplaintPriority } from '../../../complaints/enums/complaint-priority.enum';
-import { ComplaintCategory } from '../../../complaints/enums/complaint-category.enum';
-import { ComplaintStatus }   from '../../../complaints/enums/complaint-status.enum';
+import { ComplaintPriority } from '../../../../shared/enums/complaint-priority.enum';
+import { ComplaintCategory } from '../../../../shared/enums/complaint-category.enum';
+import { ComplaintStatus }   from '../../../../shared/enums/complaint-status.enum';
 
-import { Complaint } from '../../../complaints/models/complaint.model';
+import { Complaint } from '../../../../shared/models/complaint.model';
 
-import { CATEGORIES } from '../../../complaints/data/categories.data';
-import { MOCK_COMPLAINTS } from '../../../complaints/data/mock-complaints.data';
+import { CATEGORIES } from '../../../../shared/data/categories.data';
+import { MOCK_COMPLAINTS } from '../../../../shared/data/mock-complaints.data';
 
 /* ── COMPONENT ────────────────────────────────────── */
 
 @Component({
-  selector:    'app-complaints-management-management',
+  selector:    'app-complaints-list-management',
   standalone:  true,
   imports:     [CommonModule, FormsModule, DatePipe, ComplaintDetailsComponent],
-  templateUrl: './complaints-management.component.html',
-  styleUrl:    './complaints-management.component.scss'
+  templateUrl: './complaints-list.component.html',
+  styleUrl:    './complaints-list.component.scss'
 })
-export class ComplaintsManagementComponent implements OnInit {
+export class ComplaintsListComponent implements OnInit {
 
   /* ── STATE ────────────────────────────────────── */
 

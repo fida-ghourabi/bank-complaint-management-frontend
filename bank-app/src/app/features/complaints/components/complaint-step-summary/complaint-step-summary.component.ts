@@ -2,7 +2,7 @@ import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormGroup } from '@angular/forms';
 
-import { CategoryOption } from '../../models/category-option.model';
+import { CategoryOption } from '../../../../shared/models/category-option.model';
 import { ChannelOption } from '../../models/channel-option.model';
 import { AccountOption } from '../../models/account.model';
 import { CardOption } from '../../models/card.model';

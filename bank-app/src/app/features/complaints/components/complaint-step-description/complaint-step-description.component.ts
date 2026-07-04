@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { PriorityOption } from '../../models/priority-option.model';
-import { ComplaintPriority } from '../../enums/complaint-priority.enum';
+import { ComplaintPriority } from '../../../../shared/enums/complaint-priority.enum';
 
 @Component({
   selector: 'app-complaint-step-description',

@@ -5,16 +5,16 @@ import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 
 /* ── TYPES ────────────────────────────────────────── */
-import { ComplaintCategory } from '../../enums/complaint-category.enum';
-import { ComplaintPriority } from '../../enums/complaint-priority.enum';
-import { ComplaintChannel } from '../../enums/complaint-channel.enum';
+import { ComplaintCategory } from '../../../../shared/enums/complaint-category.enum';
+import { ComplaintPriority } from '../../../../shared/enums/complaint-priority.enum';
+import { ComplaintChannel } from '../../../../shared/enums/complaint-channel.enum';
 
-import { CategoryOption } from '../../models/category-option.model';
+import { CategoryOption } from '../../../../shared/models/category-option.model';
 import { ChannelOption } from '../../models/channel-option.model';
 import { AccountOption } from '../../models/account.model';
 import { CardOption } from '../../models/card.model';
 
-import { CATEGORIES } from '../../data/categories.data';
+import { CATEGORIES } from '../../../../shared/data/categories.data';
 import { CHANNELS } from '../../data/channels.data';
 import { PRIORITIES } from '../../data/priorities.data';
 import { AGENCIES } from '../../data/agencies.data';

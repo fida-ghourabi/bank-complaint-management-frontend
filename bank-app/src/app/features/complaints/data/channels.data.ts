@@ -1,5 +1,5 @@
 import { ChannelOption } from '../models/channel-option.model';
-import { ComplaintChannel } from '../enums/complaint-channel.enum';
+import { ComplaintChannel } from '../../../shared/enums/complaint-channel.enum';
 
 export const CHANNELS: ChannelOption[] = [
   {

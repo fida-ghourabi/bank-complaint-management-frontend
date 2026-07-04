@@ -8,14 +8,14 @@ import { ComplaintDetailsComponent }  from '../../components/complaint-details/c
 
 /* ── TYPES ────────────────────────────────────────── */
 
-import { ComplaintPriority } from '../../enums/complaint-priority.enum';
-import { ComplaintCategory } from '../../enums/complaint-category.enum';
-import { ComplaintStatus } from '../../enums/complaint-status.enum';
+import { ComplaintPriority } from '../../../../shared/enums/complaint-priority.enum';
+import { ComplaintCategory } from '../../../../shared/enums/complaint-category.enum';
+import { ComplaintStatus } from '../../../../shared/enums/complaint-status.enum';
 
-import { Complaint } from '../../models/complaint.model';
+import { Complaint } from '../../../../shared/models/complaint.model';
 
-import { CATEGORIES } from '../../data/categories.data';
-import { MOCK_COMPLAINTS } from '../../data/mock-complaints.data';
+import { CATEGORIES } from '../../../../shared/data/categories.data';
+import { MOCK_COMPLAINTS } from '../../../../shared/data/mock-complaints.data';
 
 
 /* ── COMPONENT ────────────────────────────────────── */

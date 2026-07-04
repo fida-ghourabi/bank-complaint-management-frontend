@@ -1,4 +1,4 @@
-import { ComplaintPriority } from '../enums/complaint-priority.enum';
+import { ComplaintPriority } from '../../../shared/enums/complaint-priority.enum';
 
 export interface PriorityOption {
   value: ComplaintPriority;

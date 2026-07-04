@@ -2,15 +2,17 @@ import { Component, Input, Output, EventEmitter, OnChanges } from '@angular/core
 import { CommonModule, DecimalPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-import { ComplaintCategory } from '../../../complaints/enums/complaint-category.enum';
-import { ComplaintPriority } from '../../../complaints/enums/complaint-priority.enum';
-import { ComplaintStatus }   from '../../../complaints/enums/complaint-status.enum';
-import { Complaint }         from '../../../complaints/models/complaint.model';
-import { StepItem }          from '../../../complaints/models/step-item.model';
-import { CategoryOption }    from '../../../complaints/models/category-option.model';
-import { CATEGORIES }        from '../../../complaints/data/categories.data';
-import { NORMALFLOW }        from '../../../complaints/constants/normalFlow.constants';
-import { STATUS_ORDER }      from '../../../complaints/constants/statusOrder.constants';
+import { ComplaintCategory } from '../../../../shared/enums/complaint-category.enum';
+import { ComplaintPriority } from '../../../../shared/enums/complaint-priority.enum';
+import { ComplaintStatus }   from '../../../../shared/enums/complaint-status.enum';
+import { Complaint }         from '../../../../shared/models/complaint.model';
+import { StepItem }          from '../../../../shared/models/step-item.model';
+import { CategoryOption }    from '../../../../shared/models/category-option.model';
+import { CATEGORIES }        from '../../../../shared/data/categories.data';
+import { NORMALFLOW }        from '../../../../shared/constants/normalFlow.constants';
+import { STATUS_ORDER }      from '../../../../shared/constants/statusOrder.constants';
+import { AGENTS }        from '../../data/agents.data';
+import { TRANSFERT }        from '../../data/Transfert.data';
 
 type ModalType = 'resolve' | 'close' | 'reject' | null;
 
@@ -34,6 +36,9 @@ export class ComplaintDetailsComponent implements OnChanges {
 
   readonly ComplaintStatus = ComplaintStatus;
   readonly categories: CategoryOption[] = CATEGORIES;
+  readonly agents = AGENTS;
+    readonly transfert = TRANSFERT;
+
 
   private readonly normalFlow  = NORMALFLOW;
   private readonly statusOrder = STATUS_ORDER;

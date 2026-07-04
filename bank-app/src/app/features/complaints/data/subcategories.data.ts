@@ -1,4 +1,4 @@
-import { ComplaintCategory } from '../enums/complaint-category.enum';
+import { ComplaintCategory } from '../../../shared/enums/complaint-category.enum';
 
 export const SUBCATEGORY_MAP: Record<
   ComplaintCategory,

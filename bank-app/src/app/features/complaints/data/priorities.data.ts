@@ -1,5 +1,5 @@
 import { PriorityOption } from '../models/priority-option.model';
-import { ComplaintPriority } from '../enums/complaint-priority.enum';
+import { ComplaintPriority } from '../../../shared/enums/complaint-priority.enum';
 
 export const PRIORITIES: PriorityOption[] = [
   {

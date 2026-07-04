@@ -1,4 +1,4 @@
-import { ComplaintChannel } from '../enums/complaint-channel.enum';
+import { ComplaintChannel } from '../../../shared/enums/complaint-channel.enum';
 
 export interface ChannelOption {
   value: ComplaintChannel;

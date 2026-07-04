@@ -2,7 +2,20 @@
    SIDEBAR — STB Espace Réclamations
    Émeraude profond + laiton, gravure fine façon
    billet de banque derrière le sceau.
+
+   Structure 2 couches :
+   - .sidebar (extérieur) : s'étire sur toute la
+     hauteur de la page → pas d'espace vide avant
+     le footer global.
+   - .sidebar-inner (intérieur) : sticky + 100vh →
+     logo/menu/déconnexion TOUJOURS visibles à
+     l'écran, quelle que soit la position du scroll.
 ========================= */
+
+:host {
+  display: block;
+  flex-shrink: 0;
+}
 
 .sidebar {
   --ink-900: var(--stb-ink-900, #071a19);
@@ -13,15 +26,7 @@
   --ease: var(--stb-ease, cubic-bezier(.4, 0, .2, 1));
 
   width: 264px;
-  height: 100vh;
-
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 30;
-
-  display: flex;
-  flex-direction: column;
+  height: 100%; /* matche la hauteur du contenu grâce à align-items: stretch sur .layout-body */
 
   color: #fff;
   font-family: var(--stb-font-body, 'Inter', -apple-system, sans-serif);
@@ -42,6 +47,15 @@
   width: 80px;
 }
 
+.sidebar-inner {
+  position: sticky;
+  top: 0;
+  height: 100vh; /* toujours toute la hauteur d'écran visible */
+
+  display: flex;
+  flex-direction: column;
+}
+
 /* =========================
    LOGO
 ========================= */
@@ -52,6 +66,7 @@
   align-items: center;
   gap: 12px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
 }
 
 .sidebar.collapsed .logo {
@@ -84,7 +99,6 @@
   transition: transform .3s var(--ease);
 }
 
-/* gravure fine façon billet de banque, derrière le sceau */
 .logo-seal::before {
   content: "";
   position: absolute;
@@ -143,6 +157,9 @@
 
 /* =========================
    MENU
+   flex:1 + overflow-y:auto → si trop d'items pour
+   tenir dans les 100vh, le menu scrolle en interne
+   MAIS le footer (déconnexion) reste toujours visible.
 ========================= */
 
 .menu {
@@ -152,6 +169,7 @@
   flex-direction: column;
   gap: 4px;
   overflow-y: auto;
+  min-height: 0; /* nécessaire pour que overflow fonctionne dans un flex column */
 }
 
 .menu-item {
@@ -167,6 +185,7 @@
   font-weight: 500;
   letter-spacing: .01em;
   position: relative;
+  flex-shrink: 0;
   transition: background .22s var(--ease), color .22s var(--ease), transform .22s var(--ease);
 }
 
@@ -217,7 +236,7 @@
 }
 
 /* =========================
-   FOOTER / UTILISATEUR
+   FOOTER / UTILISATEUR — toujours visible en bas
 ========================= */
 
 .sidebar-footer {
@@ -226,6 +245,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  flex-shrink: 0;
 }
 
 .user {

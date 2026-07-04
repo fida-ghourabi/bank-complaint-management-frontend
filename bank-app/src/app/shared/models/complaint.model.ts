@@ -19,6 +19,7 @@ export interface Complaint {
   card?:            string;
   dateCreated:      Date;
   dateIncident?:    Date;
+  timeIncident:    string;
   slaDueDate:       Date;
   history?:         History[];
   files:            number;
@@ -29,6 +30,10 @@ export interface Complaint {
   thread:           ThreadMessage[];
   clientName?: string;
   clientId?: string;
+  cin: string;
+  phone: string;
+  email: string;
+  numeroClient: string;
   assignedTo?: string;       // nom de l'agent
-  internalNotes?: { author: string; text: string; date: Date }[];
+  transfertTo?: string;      // nom du service de transfert
 }

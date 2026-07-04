@@ -1,0 +1,202 @@
+<div class="agent-page">
+
+  <!-- ── HEADER BAND ── -->
+  <div class="hband">
+    <div class="hband-left">
+      <span class="hband-eyebrow">STB · Back-office</span>
+      <h1>Gestion des réclamations</h1>
+      <p class="hband-sub">Suivi et traitement des dossiers clients</p>
+    </div>
+    <div class="agent-info">
+      <div class="agent-avatar">{{ agentInitials }}</div>
+      <div class="agent-meta">
+        <span class="agent-name">{{ agentName }}</span>
+        <span class="agent-role">Agent · Service réclamations</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════ DETAIL VIEW ══════ -->
+  @if (detail) {
+    <app-complaint-details
+      [complaint]="detail"
+      (close)="closeDetail()"
+      (statusChanged)="onStatusChanged($event)" />
+  }
+
+  <!-- ══════ LIST VIEW ══════ -->
+  @if (!detail) {
+
+    <!-- KPI ROW -->
+    <div class="kpi-row">
+      <button class="kpi" [class.act]="!activeStatus" (click)="setStatus(null)">
+        <div class="kpi-icon kpi-icon-total"><i class="ti ti-files" aria-hidden="true"></i></div>
+        <div class="kpi-info">
+          <span class="kpi-n">{{ complaints.length }}</span>
+          <span class="kpi-l">Total dossiers</span>
+        </div>
+      </button>
+
+      <button class="kpi k-urgent" [class.act]="activeStatus==='priorite'" (click)="setPrioFilter()">
+        <div class="kpi-icon kpi-icon-urgent"><i class="ti ti-alert-triangle" aria-hidden="true"></i></div>
+        <div class="kpi-info">
+          <span class="kpi-n">{{ countHighPrio() }}</span>
+          <span class="kpi-l">Priorité haute</span>
+        </div>
+      </button>
+
+      <button class="kpi k-open" [class.act]="activeStatus===ComplaintStatus.OUVERTE" (click)="setStatus(ComplaintStatus.OUVERTE)">
+        <div class="kpi-icon kpi-icon-open"><i class="ti ti-mail-opened" aria-hidden="true"></i></div>
+        <div class="kpi-info">
+          <span class="kpi-n">{{ count(ComplaintStatus.OUVERTE) }}</span>
+          <span class="kpi-l">Nouvelles</span>
+        </div>
+      </button>
+
+      <button class="kpi k-prog" [class.act]="activeStatus===ComplaintStatus.ENCOURS" (click)="setStatus(ComplaintStatus.ENCOURS)">
+        <div class="kpi-icon kpi-icon-prog"><i class="ti ti-loader-2" aria-hidden="true"></i></div>
+        <div class="kpi-info">
+          <span class="kpi-n">{{ count(ComplaintStatus.ENCOURS) }}</span>
+          <span class="kpi-l">En cours</span>
+        </div>
+      </button>
+
+      <button class="kpi k-done" [class.act]="activeStatus==='traitees'" (click)="setTraiteesFilter()">
+        <div class="kpi-icon kpi-icon-done"><i class="ti ti-circle-check" aria-hidden="true"></i></div>
+        <div class="kpi-info">
+          <span class="kpi-n">{{ count(ComplaintStatus.RESOLUE) + count(ComplaintStatus.CLOTUREE) }}</span>
+          <span class="kpi-l">Traitées</span>
+        </div>
+      </button>
+    </div>
+
+    <!-- TOOLBAR : recherche + filtres (pleine largeur) -->
+    <div class="toolbar">
+      <div class="sbox" [class.focused]="searchFocused">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input
+          type="text"
+          placeholder="Rechercher un dossier, un client…"
+          [(ngModel)]="search"
+          (ngModelChange)="refresh()"
+          (focus)="searchFocused=true"
+          (blur)="searchFocused=false" />
+        @if (search) {
+          <button class="clr-btn" (click)="search=''; refresh()"><i class="ti ti-x"></i></button>
+        }
+      </div>
+
+      <div class="sel-w">
+        <select [(ngModel)]="filterStatus" (ngModelChange)="refresh()">
+          <option value="">Tous statuts</option>
+          <option [value]="ComplaintStatus.OUVERTE">Ouverte</option>
+          <option [value]="ComplaintStatus.ENCOURS">En cours</option>
+          <option [value]="ComplaintStatus.RESOLUE">Résolue</option>
+          <option [value]="ComplaintStatus.CLOTUREE">Clôturée</option>
+          <option [value]="ComplaintStatus.REJETEE">Rejetée</option>
+        </select>
+        <i class="ti ti-chevron-down" aria-hidden="true"></i>
+      </div>
+
+      <div class="sel-w">
+        <select [(ngModel)]="filterPrio" (ngModelChange)="refresh()">
+          <option value="">Toutes priorités</option>
+          <option value="critique">Critique</option>
+          <option value="urgente">Urgente</option>
+          <option value="normale">Normale</option>
+        </select>
+        <i class="ti ti-chevron-down" aria-hidden="true"></i>
+      </div>
+
+      <div class="sel-w">
+        <select [(ngModel)]="sortBy" (ngModelChange)="refresh()">
+          <option value="date_desc">Plus récentes</option>
+          <option value="date_asc">Plus anciennes</option>
+          <option value="priority">Priorité</option>
+        </select>
+        <i class="ti ti-chevron-down" aria-hidden="true"></i>
+      </div>
+    </div>
+
+    <div class="list-count">
+      <span>{{ filtered.length }} dossier{{ filtered.length > 1 ? 's' : '' }}</span>
+      @if (filterStatus || filterPrio || search || activeStatus) {
+        <button class="reset-btn" (click)="resetFilters()">Réinitialiser</button>
+      }
+    </div>
+
+    <!-- SKELETON -->
+    @if (loading) {
+      <div class="skel-list">
+        @for (s of [1,2,3,4,5]; track s) {
+          <div class="skel-card">
+            <div class="sk sk-ref"></div>
+            <div class="sk sk-title"></div>
+            <div class="sk sk-meta"></div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- EMPTY -->
+    @if (!loading && filtered.length === 0) {
+      <div class="empty-state">
+        <i class="ti ti-inbox" aria-hidden="true"></i>
+        <p>Aucun dossier trouvé</p>
+        @if (search || filterStatus || filterPrio || activeStatus) {
+          <button class="btn-outline" (click)="resetFilters()">Réinitialiser les filtres</button>
+        }
+      </div>
+    }
+
+    <!-- CARD LIST (pleine largeur) -->
+    @if (!loading && filtered.length > 0) {
+      <div class="card-list">
+        @for (item of filtered; track item.reference) {
+          <div class="rcard"
+               [class.is-rejected]="item.status === ComplaintStatus.REJETEE"
+               (click)="openDetail(item)">
+
+            <div class="rcard-accent" [attr.data-prio]="item.priority"></div>
+
+            <div class="rcard-body">
+              <div class="rcard-top">
+                <span class="rcard-ref">{{ item.reference }}</span>
+                <div class="badge-row">
+                  <span class="bp" [attr.data-prio]="item.priority">
+                    <span class="bp-dot"></span>{{ prioLabel(item.priority) }}
+                  </span>
+                  <span class="bs" [attr.data-status]="item.status">
+                    <i class="ti" [ngClass]="statusIcon(item.status)" aria-hidden="true"></i>{{ item.status }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="rcard-subject-row">
+                <p class="rcard-subject">{{ item.subject }}</p>
+                @if (item.unread) {
+                  <span class="unread-pip" title="Nouvelle réponse du client">
+                    <i class="ti ti-message-circle" aria-hidden="true"></i>
+                  </span>
+                }
+              </div>
+
+              <div class="rcard-meta">
+                <span class="client-tag"><i class="ti ti-user" aria-hidden="true"></i>{{ item.clientName }}</span>
+                <span class="mdot">·</span>
+                <span><i class="ti" [ngClass]="catIcon(item.category)" aria-hidden="true"></i>{{ catLabel(item.category) }}</span>
+                <span class="mdot">·</span>
+                <span><i class="ti ti-calendar" aria-hidden="true"></i>{{ item.dateCreated | date:'dd/MM/yyyy' }}</span>
+              </div>
+            </div>
+
+            <i class="ti ti-chevron-right rarrow" aria-hidden="true"></i>
+
+          </div>
+        }
+      </div>
+    }
+
+  }
+
+</div>

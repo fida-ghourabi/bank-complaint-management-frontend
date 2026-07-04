@@ -31,8 +31,8 @@ export const routes: Routes = [
       {
         path: 'management',
         loadChildren: () =>
-          import('./features/agent/agent.routes')
-            .then(m => m.AGENT_ROUTES)
+          import('./features/complaint-management/complaint-management.routes')
+            .then(m => m.COMPLAINT_LIST_ROUTES)
       },
 
 
