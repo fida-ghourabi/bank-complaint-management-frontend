@@ -24,10 +24,13 @@ import { MOCK_COMPLAINTS } from '../../../../shared/data/mock-complaints.data';
 })
 export class ComplaintsListComponent implements OnInit {
 
+  Math = Math;
+
   /* ── STATE ────────────────────────────────────── */
 
   complaints: Complaint[] = [];
   filtered:   Complaint[] = [];
+  paginated:  Complaint[] = [];
   loading = true;
 
   detail: Complaint | null = null;
@@ -38,6 +41,14 @@ export class ComplaintsListComponent implements OnInit {
   sortBy        = 'date_desc';
   activeStatus: ComplaintStatus | 'priorite' | 'traitees' | null = null;
   searchFocused = false;
+
+  /* ── PAGINATION ───────────────────────────────── */
+
+  page     = 1;
+  pageSize = 5;
+
+  get totalPages() { return Math.ceil(this.filtered.length / this.pageSize); }
+  get pageNums()   { return Array.from({ length: this.totalPages }, (_, i) => i + 1); }
 
   agentName     = 'Sonia Rekik';
   agentInitials = 'SR';
@@ -58,22 +69,26 @@ export class ComplaintsListComponent implements OnInit {
   setStatus(s: ComplaintStatus | null): void {
     this.activeStatus = s;
     this.filterStatus = s ?? '';
+    this.page = 1;
     this.refresh();
   }
 
   setPrioFilter(): void {
     this.activeStatus = 'priorite';
+    this.page = 1;
     this.refresh();
   }
 
   setTraiteesFilter(): void {
     this.activeStatus = 'traitees';
+    this.page = 1;
     this.refresh();
   }
 
   resetFilters(): void {
     this.search = this.filterStatus = this.filterPrio = '';
     this.activeStatus = null;
+    this.page = 1;
     this.refresh();
   }
 
@@ -110,10 +125,23 @@ export class ComplaintsListComponent implements OnInit {
     });
 
     this.filtered = list;
+    this.repaginate();
   }
 
   private pw(p: ComplaintPriority): number {
     return { critique: 3, urgente: 2, normale: 1 }[p];
+  }
+
+  private repaginate(): void {
+    const s = (this.page - 1) * this.pageSize;
+    this.paginated = this.filtered.slice(s, s + this.pageSize);
+  }
+
+  goPage(p: number): void {
+    if (p < 1 || p > this.totalPages) return;
+    this.page = p;
+    this.repaginate();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   count(s: ComplaintStatus): number {

@@ -451,6 +451,26 @@ input, select { font-family: inherit; }
   &:hover { border-color: var(--border-2); }
 }
 
+/* ── PAGINATION ─────────────────────────────── */
+
+.pager {
+  display: flex; align-items: center;
+  justify-content: center; gap: 6px; margin-top: 20px;
+}
+
+.pg {
+  width: 32px; height: 32px; border-radius: 8px;
+  border: 1.5px solid var(--border); background: var(--surface);
+  font-size: 12px; font-weight: 600; color: var(--ink-2);
+  display: flex; align-items: center; justify-content: center;
+  transition: .14s;
+  &:hover:not(:disabled) { border-color: var(--border-2); }
+  &.act { background: var(--teal); border-color: var(--teal); color: #fff; }
+  &:disabled { opacity: .35; cursor: not-allowed; }
+}
+
+.pg-info { font-size: 11px; color: var(--ink-3); margin-left: 6px; }
+
 /* ── RESPONSIVE ─────────────────────────────── */
 
 @media (max-width: 900px) {

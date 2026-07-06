@@ -152,7 +152,7 @@
     <!-- CARD LIST (pleine largeur) -->
     @if (!loading && filtered.length > 0) {
       <div class="card-list">
-        @for (item of filtered; track item.reference) {
+        @for (item of paginated; track item.reference) {
           <div class="rcard"
                [class.is-rejected]="item.status === ComplaintStatus.REJETEE"
                (click)="openDetail(item)">
@@ -195,6 +195,22 @@
           </div>
         }
       </div>
+
+      <!-- PAGINATION -->
+      @if (totalPages > 1) {
+        <div class="pager">
+          <button class="pg" [disabled]="page === 1" (click)="goPage(page - 1)">
+            <i class="ti ti-chevron-left"></i>
+          </button>
+          @for (p of pageNums; track p) {
+            <button class="pg" [class.act]="p === page" (click)="goPage(p)">{{ p }}</button>
+          }
+          <button class="pg" [disabled]="page === totalPages" (click)="goPage(page + 1)">
+            <i class="ti ti-chevron-right"></i>
+          </button>
+          <span class="pg-info">{{ (page-1)*pageSize+1 }}–{{ Math.min(page*pageSize, filtered.length) }} / {{ filtered.length }}</span>
+        </div>
+      }
     }
 
   }

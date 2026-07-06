@@ -35,7 +35,18 @@ export const routes: Routes = [
             .then(m => m.COMPLAINT_LIST_ROUTES)
       },
 
-
+      {
+        path: 'admin',
+        loadChildren: () =>
+          import('./features/dashboard/dashboard.routes')
+            .then(m => m.DASHBOARD_ROUTES)
+      },
+      {
+        path : 'users',
+        loadChildren: () =>
+            import('./features/users-management/users-management.routes')
+                .then(m => m.USERS_MANAGEMENT_ROUTES)
+      },
     ]
   }
 ];

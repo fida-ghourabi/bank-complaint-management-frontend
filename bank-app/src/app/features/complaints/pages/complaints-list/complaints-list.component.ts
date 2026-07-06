@@ -49,7 +49,7 @@ export class ComplaintsListComponent implements OnInit {
   searchFocused = false;
  
   page     = 1;
-  pageSize = 8;
+  pageSize = 5;
  
   get totalPages() { return Math.ceil(this.filtered.length / this.pageSize); }
   get pageNums()   { return Array.from({ length: this.totalPages }, (_, i) => i + 1); }

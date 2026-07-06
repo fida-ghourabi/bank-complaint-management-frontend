@@ -57,6 +57,7 @@ export const MOCK_COMPLAINTS: Complaint[] = [{
           { isAgent: false, date: ago(3), text: 'L\'échéance de mon crédit immobilier (440,000 TND) a été prélevée deux fois le 05/06/2025. Je demande le remboursement immédiat du montant prélevé en double.', attachments: ['releve_compte.pdf', 'tableau_amortissement.pdf'] },
           { isAgent: true,  date: ago(2), text: 'Nous avons bien reçu votre réclamation et constatons effectivement le double prélèvement. Le remboursement de 440,000 TND sera effectué sous 24 à 48 heures ouvrées.' }
         ],
+        assignedTo: 'Fatma Jendoubi',
         transfertTo: 'Service'
       },
       {
@@ -74,6 +75,7 @@ export const MOCK_COMPLAINTS: Complaint[] = [{
         thread: [
           { isAgent: false, date: ago(1), text: 'J\'ai effectué un virement de 1 250,000 TND le 20/06/2025 vers le compte Amen Bank. Le montant a été débité mais le bénéficiaire n\'a rien reçu après 3 jours ouvrés.', attachments: ['ordre_virement.pdf'] }
         ],
+        assignedTo: 'Karim Yousfi',
         transfertTo: 'Service crédits'
       },
       {
@@ -114,7 +116,8 @@ export const MOCK_COMPLAINTS: Complaint[] = [{
           { isAgent: true,  date: ago(5), text: 'Nous avons identifié un problème de certificat suite à la mise à jour. Un correctif a été déployé. Pouvez-vous vider le cache et réessayer ?' },
           { isAgent: false, date: ago(4), text: 'Après suppression du cache, l\'application fonctionne à nouveau. Merci !' },
           { isAgent: true,  date: ago(4), text: 'Parfait ! Votre dossier est désormais résolu. N\'hésitez pas à nous recontacter si le problème se reproduit.' }
-        ]
+        ],
+        assignedTo: 'Ahmed Ben Ali',
       },
       {
         id: '6', reference: 'REC-2025-398126', numeroClient: 'CC-4587',
@@ -134,7 +137,8 @@ export const MOCK_COMPLAINTS: Complaint[] = [{
           { isAgent: false, date: ago(14), text: 'Des frais de 18,500 TND ont été prélevés sans notification. Je demande un remboursement.' },
           { isAgent: true,  date: ago(12), text: 'Ces frais correspondent à la révision tarifaire du 01/01/2025. En geste commercial, nous remboursons ce trimestre.' },
           { isAgent: false, date: ago(11), text: 'Merci, j\'ai bien reçu le remboursement.' }
-        ]
+        ],
+         assignedTo: 'Ahmed Ben Ali',
       },
       {
         id: '7', reference: 'REC-2025-334512', numeroClient: 'CC-4587',
@@ -156,6 +160,7 @@ export const MOCK_COMPLAINTS: Complaint[] = [{
           { isAgent: true,  date: ago(13), text: 'Bonjour, nous avons analysé les journaux du distributeur. Il apparaît que 3 saisies incorrectes du code PIN ont déclenché la rétention automatique de la carte. Une nouvelle carte a été émise et vous sera envoyée par courrier sous 5 jours ouvrés. Malheureusement, la réclamation ne peut pas être retenue au motif de dysfonctionnement du DAB.' },
           { isAgent: false, date: ago(12), text: 'Je conteste formellement la saisie de 3 codes incorrects. Je n\'ai saisi qu\'une seule fois.' },
           { isAgent: true,  date: ago(10), text: 'Après révision de votre dossier par notre service clientèle, nous maintenons notre décision. Les journaux techniques indiquent sans équivoque 3 tentatives de saisie PIN erronées. Votre réclamation est rejetée.' }
-        ]
+        ],
+        
       }
     ];

@@ -1,0 +1,340 @@
+<div class="users-page">
+
+  <!-- ── HEADER BAND ── -->
+  <div class="hband">
+    <div class="hband-left">
+      <span class="hband-eyebrow">STB · Back-office</span>
+      <h1>Gestion des utilisateurs</h1>
+      <p class="hband-sub">Agents internes et clients de la plateforme</p>
+    </div>
+    <div class="admin-info">
+      <div class="admin-avatar">{{ adminInitials }}</div>
+      <div class="admin-meta">
+        <span class="admin-name">{{ adminName }}</span>
+        <span class="admin-role">Administrateur</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TABS ── -->
+  <div class="tabs">
+    <button class="tab" [class.act]="activeTab==='agents'" (click)="setTab('agents')">
+      <i class="ti ti-headset" aria-hidden="true"></i> Agents
+      <span class="tab-count">{{ agentsVM.length }}</span>
+    </button>
+    <button class="tab" [class.act]="activeTab==='clients'" (click)="setTab('clients')">
+      <i class="ti ti-users" aria-hidden="true"></i> Clients
+      <span class="tab-count">{{ clientsVM.length }}</span>
+    </button>
+  </div>
+
+  <!-- ══════════════ AGENTS TAB ══════════════ -->
+  @if (activeTab === 'agents') {
+
+    <!-- KPI ROW -->
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kpi-icon kpi-icon-total"><i class="ti ti-headset" aria-hidden="true"></i></div>
+        <div class="kpi-info"><span class="kpi-n">{{ agentCount() }}</span><span class="kpi-l">Agents au total</span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon kpi-icon-done"><i class="ti ti-circle-check" aria-hidden="true"></i></div>
+        <div class="kpi-info"><span class="kpi-n">{{ agentCount(UserStatus.ACTIF) }}</span><span class="kpi-l">Actifs</span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon kpi-icon-off"><i class="ti ti-circle-minus" aria-hidden="true"></i></div>
+        <div class="kpi-info"><span class="kpi-n">{{ agentCount(UserStatus.INACTIF) }}</span><span class="kpi-l">Inactifs</span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon kpi-icon-load"><i class="ti ti-scale" aria-hidden="true"></i></div>
+        <div class="kpi-info"><span class="kpi-n">{{ avgLoad() }}</span><span class="kpi-l">Charge moyenne / agent</span></div>
+      </div>
+    </div>
+
+    <!-- TOOLBAR -->
+    <div class="toolbar">
+      <div class="sbox" [class.focused]="searchFocused">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input type="text" placeholder="Rechercher un agent…" [(ngModel)]="search" (ngModelChange)="refresh()"
+               (focus)="searchFocused=true" (blur)="searchFocused=false" />
+        @if (search) { <button class="clr-btn" (click)="search=''; refresh()"><i class="ti ti-x"></i></button> }
+      </div>
+      <div class="sel-w">
+        <select [(ngModel)]="filterStatus" (ngModelChange)="refresh()">
+          <option value="">Tous statuts</option>
+          <option value="actif">Actif</option>
+          <option value="inactif">Inactif</option>
+        </select>
+        <i class="ti ti-chevron-down" aria-hidden="true"></i>
+      </div>
+      <button class="btn-add" (click)="openAddAgent()">
+        <i class="ti ti-user-plus" aria-hidden="true"></i> Ajouter un agent
+      </button>
+    </div>
+
+    <div class="list-count">
+      <span>{{ filteredAgents.length }} agent{{ filteredAgents.length > 1 ? 's' : '' }}</span>
+      @if (search || filterStatus) {
+        <button class="reset-btn" (click)="resetFilters()">Réinitialiser</button>
+      }
+    </div>
+
+    <!-- SKELETON -->
+    @if (loading) {
+      <div class="skel-list">
+        @for (s of [1,2,3]; track s) { <div class="skel-card"><div class="sk sk-a"></div><div class="sk sk-b"></div></div> }
+      </div>
+    }
+
+    <!-- EMPTY -->
+    @if (!loading && filteredAgents.length === 0) {
+      <div class="empty-state">
+        <i class="ti ti-user-off" aria-hidden="true"></i>
+        <p>Aucun agent trouvé</p>
+      </div>
+    }
+
+    <!-- LIST -->
+    @if (!loading && filteredAgents.length > 0) {
+      <div class="user-list">
+        @for (a of paginatedAgents; track a.id) {
+          <div class="ucard" [class.is-inactive]="a.status === 'inactif'">
+            <div class="ucard-main" (click)="openEditAgent(a)">
+              <div class="uavatar">{{ a.initials }}</div>
+              <div class="uinfo">
+                <div class="uinfo-top">
+                  <strong>{{ a.name }}</strong>
+                  <span class="status-badge" [attr.data-status]="a.status">
+                    <i class="ti" [ngClass]="statusIcon(a.status)" aria-hidden="true"></i>{{ statusLabel(a.status) }}
+                  </span>
+                </div>
+                <div class="uinfo-meta">
+                  <span><i class="ti ti-mail" aria-hidden="true"></i>{{ a.email }}</span>
+                  <span class="mdot">·</span>
+                  <span><i class="ti ti-phone" aria-hidden="true"></i>{{ a.phone }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="uload">
+              <div class="uload-stat"><span class="uload-n">{{ a.assignedCount }}</span><span class="uload-l">Assignés</span></div>
+              <div class="uload-stat"><span class="uload-n uload-warn">{{ a.enCoursCount }}</span><span class="uload-l">En cours</span></div>
+              <div class="uload-bar">
+                <div class="bar-track"><span class="bar-fill" [style.width.%]="a.tauxResolution"></span></div>
+                <span class="bar-val">{{ a.tauxResolution }}%</span>
+              </div>
+            </div>
+
+            <div class="uactions">
+              <button class="uicon-btn" title="Modifier" (click)="openEditAgent(a)"><i class="ti ti-edit" aria-hidden="true"></i></button>
+              <button class="uicon-btn" [class.uicon-danger]="a.status === 'actif'" [class.uicon-success]="a.status === 'inactif'"
+                      [title]="a.status === 'actif' ? 'Désactiver' : 'Activer'" (click)="toggleAgentStatus(a)">
+                <i class="ti" [class.ti-toggle-right]="a.status === 'actif'" [class.ti-toggle-left]="a.status === 'inactif'" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (totalPages > 1) {
+        <div class="pager">
+          <button class="pg" [disabled]="page === 1" (click)="goPage(page - 1)"><i class="ti ti-chevron-left"></i></button>
+          @for (p of pageNums; track p) {
+            <button class="pg" [class.act]="p === page" (click)="goPage(p)">{{ p }}</button>
+          }
+          <button class="pg" [disabled]="page === totalPages" (click)="goPage(page + 1)"><i class="ti ti-chevron-right"></i></button>
+          <span class="pg-info">{{ (page-1)*pageSize+1 }}–{{ Math.min(page*pageSize, filteredAgents.length) }} / {{ filteredAgents.length }}</span>
+        </div>
+      }
+    }
+  }
+
+  <!-- ══════════════ CLIENTS TAB ══════════════ -->
+  @if (activeTab === 'clients') {
+
+    <!-- KPI ROW -->
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kpi-icon kpi-icon-total"><i class="ti ti-users" aria-hidden="true"></i></div>
+        <div class="kpi-info"><span class="kpi-n">{{ clientCount() }}</span><span class="kpi-l">Clients au total</span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon kpi-icon-done"><i class="ti ti-circle-check" aria-hidden="true"></i></div>
+        <div class="kpi-info"><span class="kpi-n">{{ clientCount(UserStatus.ACTIF) }}</span><span class="kpi-l">Actifs</span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon kpi-icon-blocked"><i class="ti ti-lock" aria-hidden="true"></i></div>
+        <div class="kpi-info"><span class="kpi-n">{{ clientCount(UserStatus.BLOQUE) }}</span><span class="kpi-l">Bloqués</span></div>
+      </div>
+    </div>
+
+    <!-- TOOLBAR -->
+    <div class="toolbar">
+      <div class="sbox" [class.focused]="searchFocused">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input type="text" placeholder="Rechercher un client, un numéro, un CIN…" [(ngModel)]="search" (ngModelChange)="refresh()"
+               (focus)="searchFocused=true" (blur)="searchFocused=false" />
+        @if (search) { <button class="clr-btn" (click)="search=''; refresh()"><i class="ti ti-x"></i></button> }
+      </div>
+      <div class="sel-w">
+        <select [(ngModel)]="filterStatus" (ngModelChange)="refresh()">
+          <option value="">Tous statuts</option>
+          <option value="actif">Actif</option>
+          <option value="bloque">Bloqué</option>
+        </select>
+        <i class="ti ti-chevron-down" aria-hidden="true"></i>
+      </div>
+    </div>
+
+    <div class="list-count">
+      <span>{{ filteredClients.length }} client{{ filteredClients.length > 1 ? 's' : '' }}</span>
+      @if (search || filterStatus) {
+        <button class="reset-btn" (click)="resetFilters()">Réinitialiser</button>
+      }
+    </div>
+
+    @if (loading) {
+      <div class="skel-list">
+        @for (s of [1,2,3]; track s) { <div class="skel-card"><div class="sk sk-a"></div><div class="sk sk-b"></div></div> }
+      </div>
+    }
+
+    @if (!loading && filteredClients.length === 0) {
+      <div class="empty-state">
+        <i class="ti ti-users" aria-hidden="true"></i>
+        <p>Aucun client trouvé</p>
+      </div>
+    }
+
+    @if (!loading && filteredClients.length > 0) {
+      <div class="user-list">
+        @for (c of paginatedClients; track c.id) {
+          <div class="ucard" [class.is-inactive]="c.status === 'bloque'">
+            <div class="ucard-main" (click)="openClientDetail(c)">
+              <div class="uavatar av-client">{{ c.initials }}</div>
+              <div class="uinfo">
+                <div class="uinfo-top">
+                  <strong>{{ c.name }}</strong>
+                  <span class="ref-badge">{{ c.numeroClient }}</span>
+                  <span class="status-badge" [attr.data-status]="c.status">
+                    <i class="ti" [ngClass]="statusIcon(c.status)" aria-hidden="true"></i>{{ statusLabel(c.status) }}
+                  </span>
+                </div>
+                <div class="uinfo-meta">
+                  <span><i class="ti ti-id" aria-hidden="true"></i>{{ c.cin }}</span>
+                  <span class="mdot">·</span>
+                  <span><i class="ti ti-mail" aria-hidden="true"></i>{{ c.email }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="uload">
+              <div class="uload-stat"><span class="uload-n">{{ c.complaintsCount }}</span><span class="uload-l">Réclamations</span></div>
+              <div class="uload-stat"><span class="uload-n uload-warn">{{ c.openCount }}</span><span class="uload-l">Ouvertes</span></div>
+            </div>
+
+            <div class="uactions">
+              <button class="uicon-btn" title="Voir le profil" (click)="openClientDetail(c)"><i class="ti ti-eye" aria-hidden="true"></i></button>
+              <button class="uicon-btn" [class.uicon-danger]="c.status === 'actif'" [class.uicon-success]="c.status === 'bloque'"
+                      [title]="c.status === 'actif' ? 'Bloquer' : 'Débloquer'" (click)="toggleClientStatus(c)">
+                <i class="ti" [class.ti-lock]="c.status === 'actif'" [class.ti-lock-open]="c.status === 'bloque'" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (totalPages > 1) {
+        <div class="pager">
+          <button class="pg" [disabled]="page === 1" (click)="goPage(page - 1)"><i class="ti ti-chevron-left"></i></button>
+          @for (p of pageNums; track p) {
+            <button class="pg" [class.act]="p === page" (click)="goPage(p)">{{ p }}</button>
+          }
+          <button class="pg" [disabled]="page === totalPages" (click)="goPage(page + 1)"><i class="ti ti-chevron-right"></i></button>
+          <span class="pg-info">{{ (page-1)*pageSize+1 }}–{{ Math.min(page*pageSize, filteredClients.length) }} / {{ filteredClients.length }}</span>
+        </div>
+      }
+    }
+  }
+
+</div>
+
+<!-- ══════ MODAL AJOUT / EDITION AGENT ══════ -->
+@if (agentModal) {
+  <div class="modal-overlay" (click)="closeAgentModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <i class="ti ti-headset modal-icon" aria-hidden="true"></i>
+        <h3>{{ agentModal === 'add' ? 'Ajouter un agent' : 'Modifier l\'agent' }}</h3>
+      </div>
+
+      <div class="form-grid">
+        <label class="form-field">
+          <span>Nom complet</span>
+          <input type="text" [(ngModel)]="form.name" placeholder="Ex: Ahmed Ben Ali" />
+        </label>
+        <label class="form-field">
+          <span>Email</span>
+          <input type="email" [(ngModel)]="form.email" placeholder="prenom.nom@stb.com.tn" />
+        </label>
+        <label class="form-field">
+          <span>Téléphone</span>
+          <input type="text" [(ngModel)]="form.phone" placeholder="+216 71 340 000" />
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button class="modal-cancel" (click)="closeAgentModal()">Annuler</button>
+        <button class="modal-confirm" [disabled]="!form.name.trim() || !form.email.trim()" (click)="saveAgent()">
+          {{ agentModal === 'add' ? 'Ajouter' : 'Enregistrer' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ══════ DRAWER PROFIL CLIENT ══════ -->
+@if (clientDetail) {
+  <div class="modal-overlay" (click)="closeClientDetail()">
+    <div class="modal modal-wide" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <i class="ti ti-user-circle modal-icon" aria-hidden="true"></i>
+        <h3>{{ clientDetail.name }}</h3>
+        <span class="status-badge" [attr.data-status]="clientDetail.status">
+          <i class="ti" [ngClass]="statusIcon(clientDetail.status)" aria-hidden="true"></i>{{ statusLabel(clientDetail.status) }}
+        </span>
+      </div>
+
+      <div class="client-profile-grid">
+        <div class="cp-row"><span>Numéro client</span><strong>{{ clientDetail.numeroClient }}</strong></div>
+        <div class="cp-row"><span>CIN</span><strong>{{ clientDetail.cin }}</strong></div>
+        <div class="cp-row"><span>Téléphone</span><strong>{{ clientDetail.phone }}</strong></div>
+        <div class="cp-row"><span>Email</span><strong>{{ clientDetail.email }}</strong></div>
+        <div class="cp-row"><span>Client depuis</span><strong>{{ clientDetail.dateCreated | date:'dd/MM/yyyy' }}</strong></div>
+      </div>
+
+      <div class="cp-subtitle">Historique des réclamations ({{ clientComplaints(clientDetail).length }})</div>
+      <div class="cp-complaints">
+        @for (comp of clientComplaints(clientDetail); track comp.reference) {
+          <div class="cp-comp-row">
+            <span class="cp-comp-ref">{{ comp.reference }}</span>
+            <span class="cp-comp-subject">{{ comp.subject }}</span>
+            <span class="bs" [attr.data-status]="comp.status">{{ comp.status }}</span>
+          </div>
+        }
+        @if (clientComplaints(clientDetail).length === 0) {
+          <p class="notes-empty">Aucune réclamation pour ce client.</p>
+        }
+      </div>
+
+      <div class="modal-actions">
+        <button class="modal-cancel" (click)="closeClientDetail()">Fermer</button>
+        <button class="modal-confirm"
+                [class.modal-confirm-danger]="clientDetail.status === UserStatus.ACTIF"
+                (click)="toggleClientStatus(clientDetail)">
+          {{ clientDetail.status === UserStatus.ACTIF ? 'Bloquer ce client' : 'Débloquer ce client' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
