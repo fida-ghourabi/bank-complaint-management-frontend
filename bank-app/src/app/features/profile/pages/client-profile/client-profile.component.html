@@ -1,0 +1,169 @@
+<div class="profile-page">
+
+  <!-- ── HEADER BAND ── -->
+  <div class="hband">
+    <div class="hband-left">
+      <span class="hband-eyebrow">STB · Espace client</span>
+      <h1>Mon profil</h1>
+      <p class="hband-sub">Gérez vos informations personnelles et vos préférences</p>
+    </div>
+  </div>
+
+  <!-- ── SKELETON ── -->
+  @if (loading) {
+    <div class="skel-grid">
+      <div class="skel-card skel-tall"></div>
+      <div class="skel-col">
+        <div class="skel-card"></div>
+        <div class="skel-card"></div>
+      </div>
+    </div>
+  }
+
+  @if (!loading) {
+
+    <!-- ── ALERTES ── -->
+    @if (saveSuccess) {
+      <div class="toast toast-success">
+        <i class="ti ti-circle-check" aria-hidden="true"></i>
+        Vos informations ont été mises à jour avec succès.
+      </div>
+    }
+    @if (pwdSuccess) {
+      <div class="toast toast-success">
+        <i class="ti ti-shield-check" aria-hidden="true"></i>
+        Votre mot de passe a été modifié avec succès.
+      </div>
+    }
+
+    <div class="profile-grid">
+
+      <!-- ── CARTE IDENTITÉ ── -->
+      <div class="identity-card">
+        <div class="identity-avatar">{{ initials }}</div>
+        <h2 class="identity-name">{{ profile.name }}</h2>
+        <span class="identity-num">{{ profile.numeroClient }}</span>
+        <div class="identity-since">
+          <i class="ti ti-calendar-event" aria-hidden="true"></i>
+          Client depuis {{ profile.dateCreated | date:'MMMM yyyy' }}
+        </div>
+
+        <div class="identity-divider"></div>
+
+        <div class="identity-rows">
+          <div class="irow"><i class="ti ti-id" aria-hidden="true"></i><span>{{ profile.cin }}</span></div>
+          <div class="irow"><i class="ti ti-phone" aria-hidden="true"></i><span>{{ profile.phone }}</span></div>
+          <div class="irow"><i class="ti ti-mail" aria-hidden="true"></i><span>{{ profile.email }}</span></div>
+        </div>
+      </div>
+
+      <!-- ── COLONNE DROITE ── -->
+      <div class="profile-main">
+
+        <!-- INFOS PERSONNELLES -->
+        <div class="panel">
+          <div class="panel-hdr">
+            <span class="panel-title"><i class="ti ti-user" aria-hidden="true"></i>Informations personnelles</span>
+            @if (!editMode) {
+              <button class="btn-link" (click)="startEdit()"><i class="ti ti-edit" aria-hidden="true"></i>Modifier</button>
+            }
+          </div>
+
+          @if (!editMode) {
+            <div class="info-grid">
+              <div class="info-field"><label>Nom complet</label><span>{{ profile.name }}</span></div>
+              <div class="info-field"><label>Numéro de client</label><span>{{ profile.numeroClient }}</span></div>
+              <div class="info-field"><label>CIN</label><span>{{ profile.cin }}</span></div>
+              <div class="info-field"><label>Téléphone</label><span>{{ profile.phone }}</span></div>
+              <div class="info-field"><label>Email</label><span>{{ profile.email }}</span></div>
+            </div>
+          } @else {
+            <div class="info-grid">
+              <label class="form-field">
+                <span>Nom complet</span>
+                <input type="text" [(ngModel)]="formProfile.name" />
+              </label>
+              <label class="form-field">
+                <span>Numéro de client</span>
+                <input type="text" [value]="formProfile.numeroClient" disabled />
+              </label>
+              <label class="form-field">
+                <span>CIN</span>
+                <input type="text" [value]="formProfile.cin" disabled />
+              </label>
+              <label class="form-field">
+                <span>Téléphone</span>
+                <input type="text" [(ngModel)]="formProfile.phone" />
+              </label>
+              <label class="form-field">
+                <span>Email</span>
+                <input type="email" [(ngModel)]="formProfile.email" />
+              </label>
+
+            </div>
+
+            <div class="panel-actions">
+              <button class="btn-cancel" (click)="cancelEdit()">Annuler</button>
+              <button class="btn-save" [disabled]="!formProfile.name.trim() || !formProfile.email.trim()" (click)="saveProfile()">
+                <i class="ti ti-device-floppy" aria-hidden="true"></i> Enregistrer
+              </button>
+            </div>
+          }
+        </div>
+
+        <!-- COMPTES ASSOCIÉS -->
+        <div class="panel">
+          <div class="panel-hdr">
+            <span class="panel-title"><i class="ti ti-wallet" aria-hidden="true"></i>Comptes associés</span>
+          </div>
+          <div class="account-list">
+            @for (acc of bankAccounts; track acc.number) {
+              <div class="account-row">
+                <div class="account-icon"><i class="ti" [ngClass]="accountIcon(acc.type)" aria-hidden="true"></i></div>
+                <div class="account-info">
+                  <strong>{{ acc.label }}</strong>
+                  <span>{{ acc.number }}</span>
+                </div>
+                @if (acc.balance !== undefined) {
+                  <span class="account-balance">{{ acc.balance | number:'1.3-3' }} TND</span>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- SECURITE : CHANGEMENT DE MOT DE PASSE -->
+        <div class="panel">
+          <div class="panel-hdr">
+            <span class="panel-title"><i class="ti ti-shield-lock" aria-hidden="true"></i>Modifier le mot de passe</span>
+          </div>
+
+          <div class="pwd-form">
+            @if (pwdError) {
+              <div class="pwd-error"><i class="ti ti-alert-triangle" aria-hidden="true"></i>{{ pwdError }}</div>
+            }
+            <label class="form-field">
+              <span>Mot de passe actuel</span>
+              <input type="password" [(ngModel)]="pwd.current" placeholder="••••••••" />
+            </label>
+            <label class="form-field">
+              <span>Nouveau mot de passe</span>
+              <input type="password" [(ngModel)]="pwd.next" placeholder="8 caractères minimum" />
+            </label>
+            <label class="form-field">
+              <span>Confirmer le nouveau mot de passe</span>
+              <input type="password" [(ngModel)]="pwd.confirm" placeholder="••••••••" />
+            </label>
+            <div class="panel-actions">
+              <button class="btn-save" (click)="savePwd()">
+                <i class="ti ti-device-floppy" aria-hidden="true"></i> Mettre à jour le mot de passe
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  }
+
+</div>

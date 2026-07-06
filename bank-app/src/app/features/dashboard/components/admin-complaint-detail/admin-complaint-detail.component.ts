@@ -14,12 +14,7 @@ import { STATUS_ORDER }      from '../../../../shared/constants/statusOrder.cons
 import { AGENTS }             from '../../../complaint-management/data/agents.data';
 import { TRANSFERT }          from '../../../complaint-management/data/Transfert.data';
 
-/* ── Note interne : propre à l'admin, jamais envoyée au client ── */
-interface InternalNote {
-  author: string;
-  date:   Date;
-  text:   string;
-}
+
 
 @Component({
   selector:    'app-admin-complaint-detail',
@@ -57,15 +52,11 @@ export class AdminComplaintDetailComponent implements OnChanges {
   adminName     = 'Amine Cherni';
   adminInitials = 'AC';
 
-  /* notes internes stockées localement par référence de dossier, jamais visibles du client */
-  private notesByRef: Record<string, InternalNote[]> = {};
-  noteText = '';
 
   overrideStatus: ComplaintStatus | '' = '';
   showOverrideConfirm = false;
 
   ngOnChanges(): void {
-    this.noteText = '';
     this.overrideStatus = '';
     this.showOverrideConfirm = false;
   }
@@ -74,9 +65,7 @@ export class AdminComplaintDetailComponent implements OnChanges {
     return (this.complaint.clientName ?? '?').charAt(0).toUpperCase();
   }
 
-  get internalNotes(): InternalNote[] {
-    return this.notesByRef[this.complaint.reference] ?? [];
-  }
+ 
 
   /* ── STEPS BUILDER ──────────────────────────── */
 
@@ -133,17 +122,7 @@ export class AdminComplaintDetailComponent implements OnChanges {
     this.overrideStatus = '';
   }
 
-  addNote(): void {
-    if (!this.noteText.trim()) return;
-    const ref = this.complaint.reference;
-    if (!this.notesByRef[ref]) this.notesByRef[ref] = [];
-    this.notesByRef[ref].unshift({
-      author: this.adminName,
-      date:   new Date(),
-      text:   this.noteText.trim()
-    });
-    this.noteText = '';
-  }
+
 
   /* ── HELPERS ────────────────────────────────── */
 

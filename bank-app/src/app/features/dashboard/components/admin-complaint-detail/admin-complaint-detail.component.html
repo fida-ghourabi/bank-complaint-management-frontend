@@ -151,32 +151,8 @@
         </div>
       </div>
 
-      <!-- NOTES INTERNES (jamais visibles du client) -->
-      <div class="notes-card">
-        <div class="notes-hdr">
-          <span class="notes-hdr-title"><i class="ti ti-notes" aria-hidden="true"></i>Notes internes</span>
-          <span class="notes-hdr-sub">Visibles uniquement par l'équipe STB</span>
-        </div>
-
-        <div class="notes-body">
-          @for (n of internalNotes; track n.date) {
-            <div class="note-item">
-              <div class="note-meta"><strong>{{ n.author }}</strong><span>{{ n.date | date:'dd/MM/yyyy à HH:mm' }}</span></div>
-              <p>{{ n.text }}</p>
-            </div>
-          }
-          @if (internalNotes.length === 0) {
-            <p class="notes-empty">Aucune note interne pour ce dossier.</p>
-          }
-        </div>
-
-        <div class="note-add">
-          <textarea rows="2" placeholder="Ajouter une note interne (audit, contexte, décision…)" [(ngModel)]="noteText"></textarea>
-          <button class="btn-note" [disabled]="!noteText.trim()" (click)="addNote()">
-            <i class="ti ti-plus" aria-hidden="true"></i> Ajouter la note
-          </button>
-        </div>
-      </div>
+      
+      
 
     </div>
 

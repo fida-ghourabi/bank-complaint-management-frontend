@@ -47,6 +47,13 @@ export const routes: Routes = [
             import('./features/users-management/users-management.routes')
                 .then(m => m.USERS_MANAGEMENT_ROUTES)
       },
+      {
+        path : 'profile',
+        loadChildren: () =>
+            import('./features/profile/profile.routes')
+                .then(m => m.PROFILE_ROUTES)
+      },
+      
     ]
   }
 ];
