@@ -3,7 +3,6 @@ import { isPlatformBrowser } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { SidebarComponent } from '../sidebar/sidebar.component';
 import { TopbarComponent } from '../topbar/topbar.component';
-import {  FooterComponent } from '../footer/footer.component';
 
 @Component({
   selector: 'app-main-layout',
@@ -12,7 +11,7 @@ import {  FooterComponent } from '../footer/footer.component';
     RouterOutlet,
     SidebarComponent,
     TopbarComponent,
-    FooterComponent],
+    ],
   templateUrl: './main-layout.component.html',
   styleUrl: './main-layout.component.scss'
 })

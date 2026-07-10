@@ -26,7 +26,6 @@
   --ease: var(--stb-ease, cubic-bezier(.4, 0, .2, 1));
 
   width: 264px;
-  height: 100%; /* matche la hauteur du contenu grâce à align-items: stretch sur .layout-body */
 
   color: #fff;
   font-family: var(--stb-font-body, 'Inter', -apple-system, sans-serif);
@@ -41,20 +40,32 @@
 
   transition: width .32s var(--ease);
   overflow: hidden;
-}
+      position:fixed;
 
+    top:0;
+    left:0;
+
+    width:264px;
+
+    height:100vh;
+
+    z-index:100;
+
+   
+}
+.sidebar-inner{
+
+    display:flex;
+
+    flex-direction:column;
+
+    height:100%;
+}
 .sidebar.collapsed {
   width: 80px;
 }
 
-.sidebar-inner {
-  position: sticky;
-  top: 0;
-  height: 100vh; /* toujours toute la hauteur d'écran visible */
 
-  display: flex;
-  flex-direction: column;
-}
 
 /* =========================
    LOGO

@@ -12,6 +12,9 @@
   --paper-100: var(--stb-paper-100, #F1EEE6);
   --ease: var(--stb-ease, cubic-bezier(.4, 0, .2, 1));
 
+  position: sticky;
+  top: 0;
+
   height: 76px;
   padding: 0 28px;
 
@@ -27,8 +30,7 @@
   border-bottom: 1px solid var(--line);
   box-shadow: 0 2px 16px rgba(7, 26, 25, 0.04);
 
-  position: sticky;
-  top: 0;
+  flex-shrink: 0;
   z-index: 10;
 
   font-family: var(--stb-font-body, 'Inter', sans-serif);
@@ -181,61 +183,6 @@
   flex-shrink: 0;
 }
 
-.notification-btn {
-  position: relative;
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
-
-  border: 1px solid var(--line);
-  border-radius: 50%;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background: #ffffff;
-  color: var(--text-900);
-  cursor: pointer;
-
-  transition: background .2s var(--ease), border-color .2s var(--ease);
-}
-
-.notification-btn svg {
-  width: 18px;
-  height: 18px;
-}
-
-.notification-btn:hover {
-  background: var(--paper-100);
-  border-color: var(--brass-500);
-}
-
-.notification-btn:focus-visible {
-  outline: 2px solid var(--brass-500);
-  outline-offset: 2px;
-}
-
-.badge {
-  position: absolute;
-  top: -2px;
-  right: -2px;
-  width: 17px;
-  height: 17px;
-
-  border-radius: 50%;
-  background: var(--stb-danger, #B3473C);
-  color: #ffffff;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  font-size: 10px;
-  font-weight: 700;
-  border: 2px solid #ffffff;
-}
-
 .profile {
   display: flex;
   align-items: center;
@@ -331,7 +278,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .menu-btn,
-  .notification-btn,
   .profile,
   .search {
     transition: none !important;

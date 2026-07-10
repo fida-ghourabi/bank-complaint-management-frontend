@@ -6,33 +6,36 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-
-
+import { NotificationComponent } from './components/notification/notification.component';
+import { UserType } from './enums/usertype.enum';
 @Component({
   selector: 'app-topbar',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, NotificationComponent],
   templateUrl: './topbar.component.html',
   styleUrl: './topbar.component.scss'
 })
 export class TopbarComponent {
 
-  constructor(private router: Router) {}
-
+ constructor(private router: Router) {}
+ 
   @Input()
   pageTitle = 'Dashboard';
-
+ 
   @Input()
   userName = 'Amine Ben Salah';
-
+ 
   @Input()
   userRole = 'Client';
-
+ 
+  @Input()
+  userType: UserType = UserType.CLIENT;
+ 
   @Output()
   menuClick = new EventEmitter<void>();
-
+ 
   searchQuery = '';
-
+ 
   get initials(): string {
     return this.userName
       .split(' ')
@@ -41,11 +44,11 @@ export class TopbarComponent {
       .map(part => part[0]?.toUpperCase())
       .join('');
   }
-
+ 
   toggleMenu() {
     this.menuClick.emit();
   }
-
+ 
   goToProfile(): void {
     this.router.navigate(['/profile']);
   }

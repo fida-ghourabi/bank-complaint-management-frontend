@@ -28,21 +28,18 @@
 
       @for (item of navItems; track item.label) {
 
-        <button
-          type="button"
+        <a
           class="menu-item"
-          [class.active]="item.active"
           [attr.title]="collapsed ? item.label : null"
-          [attr.aria-current]="item.active ? 'page' : null"
-          (click)="setActive(item)">
-
+          [routerLink]="item.route"
+          routerLinkActive="active">
           <lucide-icon [img]="item.icon"></lucide-icon>
 
           @if (!collapsed) {
             <span>{{ item.label }}</span>
           }
 
-        </button>
+        </a>
 
       }
 
