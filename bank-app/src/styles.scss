@@ -1,62 +1,8 @@
-/* You can add global styles to this file, and also import other style files */
-@import url('https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
 
-html,
+
 body {
   margin: 0;
   padding: 0;
 }
-/* =========================
-   STB — DESIGN TOKENS
-   Émeraude profond + laiton, inspiré des gravures
-   de billets pour l'aspect "officiel / premium".
 
-   À IMPORTER UNE FOIS dans src/styles.scss :
-     @use 'app/shared/styles/tokens';
-   (ou copier le bloc :root tel quel dans styles.scss)
 
-   POLICES — à ajouter dans index.html <head> :
-   <link rel="preconnect" href="https://fonts.googleapis.com">
-   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-   NB: chaque composant définit aussi des fallback values
-   via var(--token, #valeur) donc tout fonctionne même
-   sans cet import — mais le centraliser ici évite la
-   duplication et facilite un futur re-thème.
-========================= */
-
-:root {
-  /* Fond / structure (sidebar) */
-  --stb-ink-900: #071a19;
-  --stb-ink-800: #0b2e2b;
-  --stb-emerald-600: #15534b;
-  --stb-emerald-500: #1c6b5f;
-
-  /* Accent */
-  --stb-brass-500: #C49A4A;
-  --stb-brass-300: #E3C588;
-
-  /* Surfaces claires (topbar / contenu) */
-  --stb-paper-50: #F8F6F1;
-  --stb-paper-100: #F1EEE6;
-  --stb-line: #E5E0D4;
-
-  /* Texte */
-  --stb-text-900: #1C2521;
-  --stb-text-500: #6B7570;
-
-  /* États */
-  --stb-danger: #B3473C;
-  --stb-danger-bg: rgba(179, 71, 60, 0.12);
-
-  /* Typo */
-  --stb-font-display: 'Fraunces', Georgia, serif;
-  --stb-font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-
-  /* Rythme */
-  --stb-radius-sm: 10px;
-  --stb-radius-md: 14px;
-  --stb-radius-lg: 18px;
-  --stb-ease: cubic-bezier(.4, 0, .2, 1);
-}

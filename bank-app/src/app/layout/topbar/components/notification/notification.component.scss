@@ -13,339 +13,140 @@
   font-family: var(--stb-font-body, 'Inter', sans-serif);
 }
 
-.notification-wrapper {
-  position: relative;
-}
+.notification-wrapper { position: relative; }
 
 .notification-btn {
-  position: relative;
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
-
-  border: 1px solid var(--line);
-  border-radius: 50%;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background: #ffffff;
-  color: var(--text-900);
-  cursor: pointer;
-
+  position: relative; width: 42px; height: 42px; flex-shrink: 0;
+  border: 1px solid var(--line); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: #ffffff; color: var(--text-900); cursor: pointer;
   transition: background .2s var(--ease), border-color .2s var(--ease);
-}
 
-.notification-btn svg {
-  width: 18px;
-  height: 18px;
-}
-
-.notification-btn:hover {
-  background: var(--paper-100);
-  border-color: var(--brass-500);
-}
-
-.notification-btn:focus-visible {
-  outline: 2px solid var(--brass-500);
-  outline-offset: 2px;
-}
-
-.notification-btn.active {
-  background: var(--paper-100);
-  border-color: var(--brass-500);
+  svg { width: 18px; height: 18px; }
+  &:hover, &.active { background: var(--paper-100); border-color: var(--brass-500); }
+  &:focus-visible { outline: 2px solid var(--brass-500); outline-offset: 2px; }
 }
 
 .badge {
-  position: absolute;
-  top: -2px;
-  right: -2px;
-  width: 17px;
-  height: 17px;
-
-  border-radius: 50%;
-  background: var(--danger);
-  color: #ffffff;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  font-size: 10px;
-  font-weight: 700;
-  border: 2px solid #ffffff;
-}
-
-.badge:empty {
-  display: none;
+  position: absolute; top: -2px; right: -2px; width: 17px; height: 17px;
+  border-radius: 50%; background: var(--danger); color: #ffffff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; border: 2px solid #ffffff;
+  &:empty { display: none; }
 }
 
 .notif-panel {
-  position: absolute;
-  top: calc(100% + 12px);
-  right: 0;
-  width: 380px;
-  max-height: 480px;
-
-  display: flex;
-  flex-direction: column;
-
-  background: #ffffff;
-  border: 1px solid var(--line);
+  position: absolute; top: calc(100% + 12px); right: 0;
+  width: 380px; max-height: 480px;
+  display: flex; flex-direction: column;
+  background: #ffffff; border: 1px solid var(--line);
   border-radius: var(--stb-radius-md, 14px);
   box-shadow: 0 12px 32px rgba(7, 26, 25, .14);
-
-  overflow: hidden;
-  z-index: 50;
-
+  overflow: hidden; z-index: 50;
   animation: notif-in .18s var(--ease);
 }
 
 @keyframes notif-in {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 .notif-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 18px 12px;
-  border-bottom: 1px solid var(--line);
-  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 18px 12px; border-bottom: 1px solid var(--line); flex-shrink: 0;
 }
-
 .notif-title {
   font-family: var(--stb-font-display, 'Fraunces', serif);
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--text-900);
+  font-size: 16px; font-weight: 600; color: var(--text-900);
 }
-
 .mark-all-btn {
-  border: none;
-  background: none;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--emerald-600);
-  cursor: pointer;
-  padding: 0;
+  border: none; background: none; font-size: 12px; font-weight: 600;
+  color: var(--emerald-600); cursor: pointer; padding: 0;
+  &:hover { text-decoration: underline; }
 }
 
-.mark-all-btn:hover {
-  text-decoration: underline;
-}
-
-.notif-list {
-  overflow-y: auto;
-  flex: 1;
-}
+.notif-list { overflow-y: auto; flex: 1; }
 
 .notif-item {
-  width: 100%;
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-
-  padding: 14px 18px;
-  border: none;
-  border-bottom: 1px solid var(--line);
-  background: #ffffff;
-  cursor: pointer;
-  text-align: left;
-
+  width: 100%; display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px 18px; border: none; border-bottom: 1px solid var(--line);
+  background: #ffffff; cursor: pointer; text-align: left;
   transition: background .15s var(--ease);
-}
 
-.notif-item:last-child {
-  border-bottom: none;
-}
-
-.notif-item:hover {
-  background: var(--paper-100);
-}
-
-.notif-item.unread {
-  background: rgba(196, 154, 74, .06);
-}
-
-.notif-item.unread:hover {
-  background: rgba(196, 154, 74, .1);
+  &:last-child { border-bottom: none; }
+  &:hover { background: var(--paper-100); }
+  &.unread { background: rgba(196, 154, 74, .06); &:hover { background: rgba(196, 154, 74, .1); } }
 }
 
 .notif-icon {
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-  border-radius: 10px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 34px; height: 34px; flex-shrink: 0; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  svg { width: 16px; height: 16px; }
 }
 
-.notif-icon svg {
-  width: 16px;
-  height: 16px;
-}
-
-.notif-icon.icon-nouvelle {
-  background: rgba(21, 83, 75, .1);
-  color: var(--emerald-600);
-}
-
-.notif-icon.icon-sla {
-  background: rgba(179, 71, 60, .1);
-  color: var(--danger);
-}
-
-.notif-icon.icon-reponse_client,
-.notif-icon.icon-reponse_agent {
-  background: rgba(196, 154, 74, .14);
-  color: var(--brass-500);
-}
-
-.notif-icon.icon-etat-resolue {
-  background: rgba(76, 175, 125, .14);
-  color: #2f9d63;
-}
-
-.notif-icon.icon-etat-rejetee {
-  background: rgba(179, 71, 60, .1);
-  color: var(--danger);
-}
-
-.notif-icon.icon-etat-cloturee {
-  background: rgba(28, 37, 33, .07);
-  color: var(--text-900);
+// Variantes de couleur des icônes de notification (fond, couleur), factorisées
+$notif-icon-colors: (
+  nouvelle:         (rgba(21, 83, 75, .1),   var(--emerald-600)),
+  sla:              (rgba(179, 71, 60, .1),  var(--danger)),
+  reponse_client:   (rgba(196, 154, 74, .14), var(--brass-500)),
+  reponse_agent:    (rgba(196, 154, 74, .14), var(--brass-500)),
+  etat-resolue:     (rgba(76, 175, 125, .14), #2f9d63),
+  etat-rejetee:     (rgba(179, 71, 60, .1),  var(--danger)),
+  etat-cloturee:    (rgba(28, 37, 33, .07),  var(--text-900)),
+);
+@each $name, $v in $notif-icon-colors {
+  .notif-icon.icon-#{$name} { background: nth($v, 1); color: nth($v, 2); }
 }
 
 .status-pill {
-  display: inline-block;
-  margin-left: 6px;
-  padding: 1px 7px;
-  border-radius: 999px;
-  font-size: 10px;
-  font-weight: 700;
-  vertical-align: middle;
+  display: inline-block; margin-left: 6px; padding: 1px 7px;
+  border-radius: 999px; font-size: 10px; font-weight: 700; vertical-align: middle;
 }
 
-.status-pill.pill-resolue {
-  background: rgba(76, 175, 125, .16);
-  color: #237a4b;
+// Variantes de couleur des pastilles de statut (fond, couleur)
+$status-pill-colors: (
+  resolue:  (rgba(76, 175, 125, .16), #237a4b),
+  rejetee:  (rgba(179, 71, 60, .12),  var(--danger)),
+  cloturee: (rgba(28, 37, 33, .08),   var(--text-500)),
+);
+@each $name, $v in $status-pill-colors {
+  .status-pill.pill-#{$name} { background: nth($v, 1); color: nth($v, 2); }
 }
 
-.status-pill.pill-rejetee {
-  background: rgba(179, 71, 60, .12);
-  color: var(--danger);
-}
-
-.status-pill.pill-cloturee {
-  background: rgba(28, 37, 33, .08);
-  color: var(--text-500);
-}
-
-.notif-body {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.notif-item-title {
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--text-900);
-}
-
+.notif-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.notif-item-title { font-size: 13.5px; font-weight: 700; color: var(--text-900); }
 .notif-message {
-  font-size: 12.5px;
-  color: var(--text-500);
-  line-height: 1.4;
-
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  font-size: 12.5px; color: var(--text-500); line-height: 1.4;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-
-.notif-time {
-  font-size: 11.5px;
-  color: var(--text-500);
-  margin-top: 2px;
-}
+.notif-time { font-size: 11.5px; color: var(--text-500); margin-top: 2px; }
 
 .unread-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--brass-500);
-  flex-shrink: 0;
-  margin-top: 6px;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--brass-500); flex-shrink: 0; margin-top: 6px;
 }
 
 .notif-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 40px 20px;
-  color: var(--text-500);
-}
-
-.notif-empty svg {
-  width: 32px;
-  height: 32px;
-  opacity: .5;
-}
-
-.notif-empty span {
-  font-size: 13px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 40px 20px; color: var(--text-500);
+  svg { width: 32px; height: 32px; opacity: .5; }
+  span { font-size: 13px; }
 }
 
 .notif-footer {
-  padding: 12px 18px;
-  border-top: 1px solid var(--line);
-  text-align: center;
-  flex-shrink: 0;
-}
+  padding: 12px 18px; border-top: 1px solid var(--line); text-align: center; flex-shrink: 0;
 
-.notif-footer button {
-  width: 100%;
-  border: none;
-  background: none;
-  cursor: pointer;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--emerald-600);
-}
-
-.notif-footer button:hover {
-  text-decoration: underline;
+  button {
+    width: 100%; border: none; background: none; cursor: pointer;
+    font-size: 12.5px; font-weight: 600; color: var(--emerald-600);
+    &:hover { text-decoration: underline; }
+  }
 }
 
 @media (max-width: 640px) {
-  .notif-panel {
-    position: fixed;
-    top: 76px;
-    right: 8px;
-    left: 8px;
-    width: auto;
-  }
+  .notif-panel { position: fixed; top: 76px; right: 8px; left: 8px; width: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .notification-btn,
-  .notif-panel {
-    transition: none !important;
-    animation: none !important;
-  }
+  .notification-btn, .notif-panel { transition: none !important; animation: none !important; }
 }

@@ -1,24 +1,11 @@
 import {
-  Component,
-  OnInit,
-  AfterViewInit,
-  OnDestroy,
-  ViewChild,
-  ElementRef,
-  HostListener,
-  Inject,
-  PLATFORM_ID,
+  Component, OnInit, AfterViewInit, OnDestroy, ViewChild, ElementRef, HostListener, Inject, PLATFORM_ID,
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import {
-  ReactiveFormsModule,
-  FormBuilder,
-  FormGroup,
-  Validators,
-  AbstractControl,
-  ValidationErrors,
-} from '@angular/forms';
- 
+import { ReactiveFormsModule, FormBuilder} from '@angular/forms';
+import {RegisterComponent} from '../../components/register/register.component';
+import {LoginComponent} from '../../components/login/login.component';
+
 export type TabKey = 'login' | 'register';
  
 export interface ToastState {
@@ -27,20 +14,14 @@ export interface ToastState {
   visible: boolean;
 }
  
-function passwordsMatchValidator(group: AbstractControl): ValidationErrors | null {
-  const password = group.get('password')?.value;
-  const confirm  = group.get('confirm')?.value;
-  return password === confirm ? null : { passwordMismatch: true };
-}
-
 @Component({
-  selector: 'app-login',
+  selector: 'app-auth',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
-  templateUrl: './login.component.html',
-  styleUrl: './login.component.scss'
+  imports: [CommonModule, ReactiveFormsModule,RegisterComponent,LoginComponent],
+  templateUrl: './auth.component.html',
+  styleUrl: './auth.component.scss'
 })
-export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
+export class AuthComponent implements OnInit, AfterViewInit, OnDestroy {
 
   @ViewChild('tabLoginBtn')    private tabLoginRef!: ElementRef<HTMLButtonElement>;
   @ViewChild('tabRegisterBtn') private tabRegisterRef!: ElementRef<HTMLButtonElement>;
@@ -55,11 +36,6 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
     width: '0px',
   };
  
-  /* ─── Password toggles ─── */
-  showLoginPassword = false;
-  showRegPassword   = false;
-  showRegConfirm    = false;
- 
   /* ─── Toast ─── */
   toast: ToastState = { message: '', type: 'success', visible: false };
  
@@ -73,14 +49,9 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly TICKET_FINAL = 4217;
   private ticketRaf?: number;
  
-  /* ─── Forms ─── */
-  loginForm!: FormGroup;
-  registerForm!: FormGroup;
- 
+
   constructor(
-    private fb: FormBuilder,
-    @Inject(PLATFORM_ID) platformId: object,
-  ) {
+    private fb: FormBuilder, @Inject(PLATFORM_ID) platformId: object) {
     // isPlatformBrowser est false en SSR/Angular Universal, true dans le navigateur.
     this.isBrowser = isPlatformBrowser(platformId);
   }
@@ -88,8 +59,6 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
   /* ═══════════════ Lifecycle ═══════════════ */
  
   ngOnInit(): void {
-    this.buildForms();
- 
     // Les APIs navigateur (window, performance, requestAnimationFrame)
     // ne sont accessibles qu'en contexte browser.
     if (this.isBrowser) {
@@ -116,43 +85,6 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.isBrowser) this.updateIndicator();
   }
  
-  /* ═══════════════ Forms ═══════════════ */
- 
-  private buildForms(): void {
-    this.loginForm = this.fb.group({
-      identifier: ['', Validators.required],
-      password:   ['', Validators.required],
-      remember:   [false],
-    });
- 
-    this.registerForm = this.fb.group(
-      {
-        nom:      ['', Validators.required],
-        prenom:   ['', Validators.required],
-        cin:      ['', Validators.required],
-        account:  ['', Validators.required],
-        email:    ['', [Validators.required, Validators.email]],
-        phone:    ['', Validators.required],
-        password: ['', [Validators.required, Validators.minLength(8)]],
-        confirm:  ['', Validators.required],
-        terms:    [false, Validators.requiredTrue],
-      },
-      { validators: passwordsMatchValidator },
-    );
-  }
- 
-  /* ═══════════════ Getters (template helpers) ═══════════════ */
- 
-  get f_login() { return this.loginForm.controls;    }
-  get f_reg()   { return this.registerForm.controls; }
- 
-  get passwordsMismatch(): boolean {
-    return (
-      !!this.registerForm.errors?.['passwordMismatch'] &&
-      !!this.registerForm.get('confirm')?.touched
-    );
-  }
- 
   /* ═══════════════ Tab navigation ═══════════════ */
  
   switchTab(tab: TabKey): void {
@@ -176,33 +108,9 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
     };
   }
  
-  /* ═══════════════ Password toggles ═══════════════ */
- 
-  toggle(field: 'login' | 'reg' | 'regConfirm'): void {
-    if (field === 'login')      this.showLoginPassword = !this.showLoginPassword;
-    if (field === 'reg')        this.showRegPassword   = !this.showRegPassword;
-    if (field === 'regConfirm') this.showRegConfirm    = !this.showRegConfirm;
-  }
- 
-  /* ═══════════════ Submit handlers ═══════════════ */
- 
-  onLoginSubmit(): void {
-    if (this.loginForm.invalid) { this.loginForm.markAllAsTouched(); return; }
-    // TODO: this.authService.login(this.loginForm.value).subscribe(...)
-    this.showToast('Connexion réussie. Redirection en cours…', 'success');
-  }
- 
-  onRegisterSubmit(): void {
-    if (this.registerForm.invalid) { this.registerForm.markAllAsTouched(); return; }
-    // TODO: this.authService.register(this.registerForm.value).subscribe(...)
-    this.showToast('Compte créé. Vous pouvez maintenant vous connecter.', 'success');
-    this.registerForm.reset({ terms: false });
-    setTimeout(() => this.switchTab('login'), 1200);
-  }
- 
   /* ═══════════════ Toast ═══════════════ */
  
-  private showToast(message: string, type: 'success' | 'error'): void {
+  showToast(message: string, type: 'success' | 'error'): void {
     this.toast = { message, type, visible: true };
     setTimeout(() => (this.toast = { ...this.toast, visible: false }), 2800);
   }

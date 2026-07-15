@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-import { ComplaintDetailsComponent } from '../complaint-details/complaint-details.component';
+import { ComplaintDetailsComponent } from '../../components/complaint-details/complaint-details.component';
 
 import { ComplaintPriority } from '../../../../shared/enums/complaint-priority.enum';
 import { ComplaintCategory } from '../../../../shared/enums/complaint-category.enum';

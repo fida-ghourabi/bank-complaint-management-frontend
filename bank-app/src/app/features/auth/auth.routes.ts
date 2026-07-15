@@ -4,8 +4,8 @@ export const AUTH_ROUTES: Routes = [
     {
         path: 'login',
         loadComponent: () =>
-            import('./pages/login/login.component')
-                .then(m => m.LoginComponent)
+            import('./pages/auth/auth.component')
+                .then(m => m.AuthComponent)
 
 
     }

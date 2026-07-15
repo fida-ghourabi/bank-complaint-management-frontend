@@ -1,0 +1,157 @@
+<!-- KPI ROW -->
+<div class="kpi-row">
+  <div class="kpi">
+    <div class="kpi-icon kpi-icon-total"><i class="ti ti-headset" aria-hidden="true"></i></div>
+    <div class="kpi-info"><span class="kpi-n">{{ agentCount() }}</span><span class="kpi-l">Agents au total</span></div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-icon kpi-icon-done"><i class="ti ti-circle-check" aria-hidden="true"></i></div>
+    <div class="kpi-info"><span class="kpi-n">{{ agentCount(UserStatus.ACTIF) }}</span><span class="kpi-l">Actifs</span></div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-icon kpi-icon-off"><i class="ti ti-circle-minus" aria-hidden="true"></i></div>
+    <div class="kpi-info"><span class="kpi-n">{{ agentCount(UserStatus.INACTIF) }}</span><span class="kpi-l">Inactifs</span></div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-icon kpi-icon-load"><i class="ti ti-scale" aria-hidden="true"></i></div>
+    <div class="kpi-info"><span class="kpi-n">{{ avgLoad() }}</span><span class="kpi-l">Charge moyenne / agent</span></div>
+  </div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <div class="sbox" [class.focused]="searchFocused">
+    <i class="ti ti-search" aria-hidden="true"></i>
+    <input type="text" placeholder="Rechercher un agent…" [(ngModel)]="search" (ngModelChange)="refresh()"
+           (focus)="searchFocused=true" (blur)="searchFocused=false" />
+    @if (search) {
+      <button class="clr-btn" (click)="search=''; refresh()"><i class="ti ti-x"></i></button>
+    }
+  </div>
+  <div class="sel-w">
+    <select [(ngModel)]="filterStatus" (ngModelChange)="refresh()">
+      <option value="">Tous statuts</option>
+      <option value="actif">Actif</option>
+      <option value="inactif">Inactif</option>
+    </select>
+    <i class="ti ti-chevron-down" aria-hidden="true"></i>
+  </div>
+  <button class="btn-add" (click)="openAddAgent()">
+    <i class="ti ti-user-plus" aria-hidden="true"></i> Ajouter un agent
+  </button>
+</div>
+
+<div class="list-count">
+  <span>{{ filteredAgents.length }} agent{{ filteredAgents.length > 1 ? 's' : '' }}</span>
+  @if (search || filterStatus) {
+    <button class="reset-btn" (click)="resetFilters()">Réinitialiser</button>
+  }
+</div>
+
+<!-- SKELETON -->
+@if (loading) {
+  <div class="skel-list">
+    @for (s of [1,2,3]; track s) {
+      <div class="skel-card">
+        <div class="sk sk-a"></div>
+        <div class="sk sk-b"></div>
+      </div>
+    }
+  </div>
+}
+
+<!-- EMPTY -->
+@if (!loading && filteredAgents.length === 0) {
+  <div class="empty-state">
+    <i class="ti ti-user-off" aria-hidden="true"></i>
+    <p>Aucun agent trouvé</p>
+  </div>
+}
+
+<!-- LIST -->
+@if (!loading && filteredAgents.length > 0) {
+  <div class="user-list">
+    @for (a of paginatedAgents; track a.id) {
+      <div class="ucard" [class.is-inactive]="a.status === 'inactif'">
+        <div class="ucard-main" (click)="openEditAgent(a)">
+          <div class="uavatar">{{ a.initials }}</div>
+          <div class="uinfo">
+            <div class="uinfo-top">
+              <strong>{{ a.name }}</strong>
+              <span class="status-badge" [attr.data-status]="a.status">
+                <i class="ti" [ngClass]="statusIcon(a.status)" aria-hidden="true"></i>{{ statusLabel(a.status) }}
+              </span>
+            </div>
+            <div class="uinfo-meta">
+              <span><i class="ti ti-mail" aria-hidden="true"></i>{{ a.email }}</span>
+              <span class="mdot">·</span>
+              <span><i class="ti ti-phone" aria-hidden="true"></i>{{ a.phone }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="uload">
+          <div class="uload-stat"><span class="uload-n">{{ a.assignedCount }}</span><span class="uload-l">Assignés</span></div>
+          <div class="uload-stat"><span class="uload-n uload-warn">{{ a.enCoursCount }}</span><span class="uload-l">En cours</span></div>
+          <div class="uload-bar">
+            <div class="bar-track"><span class="bar-fill" [style.width.%]="a.tauxResolution"></span></div>
+            <span class="bar-val">{{ a.tauxResolution }}%</span>
+          </div>
+        </div>
+
+        <div class="uactions">
+          <button class="uicon-btn" title="Modifier" (click)="openEditAgent(a)"><i class="ti ti-edit" aria-hidden="true"></i></button>
+          <button class="uicon-btn" [class.uicon-danger]="a.status === 'actif'" [class.uicon-success]="a.status === 'inactif'"
+                  [title]="a.status === 'actif' ? 'Désactiver' : 'Activer'" (click)="toggleAgentStatus(a)">
+            <i class="ti" [class.ti-toggle-right]="a.status === 'actif'" [class.ti-toggle-left]="a.status === 'inactif'" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+
+  @if (totalPages > 1) {
+    <div class="pager">
+      <button class="pg" [disabled]="page === 1" (click)="goPage(page - 1)"><i class="ti ti-chevron-left"></i></button>
+      @for (p of pageNums; track p) {
+        <button class="pg" [class.act]="p === page" (click)="goPage(p)">{{ p }}</button>
+      }
+      <button class="pg" [disabled]="page === totalPages" (click)="goPage(page + 1)"><i class="ti ti-chevron-right"></i></button>
+      <span class="pg-info">{{ (page-1)*pageSize+1 }}–{{ Math.min(page*pageSize, filteredAgents.length) }} / {{ filteredAgents.length }}</span>
+    </div>
+  }
+}
+
+<!-- ══════ MODAL AJOUT / EDITION AGENT ══════ -->
+@if (agentModal) {
+  <div class="modal-overlay" (click)="closeAgentModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <i class="ti ti-headset modal-icon" aria-hidden="true"></i>
+        <h3>{{ agentModal === 'add' ? 'Ajouter un agent' : "Modifier l'agent" }}</h3>
+      </div>
+
+      <div class="form-grid">
+        <label class="form-field">
+          <span>Nom complet</span>
+          <input type="text" [(ngModel)]="form.name" placeholder="Ex: Ahmed Ben Ali" />
+        </label>
+        <label class="form-field">
+          <span>Email</span>
+          <input type="email" [(ngModel)]="form.email" placeholder="prenom.nom@stb.com.tn" />
+        </label>
+        <label class="form-field">
+          <span>Téléphone</span>
+          <input type="text" [(ngModel)]="form.phone" placeholder="+216 71 340 000" />
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button class="modal-cancel" (click)="closeAgentModal()">Annuler</button>
+        <button class="modal-confirm" [disabled]="!form.name.trim() || !form.email.trim()" (click)="saveAgent()">
+          {{ agentModal === 'add' ? 'Ajouter' : 'Enregistrer' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

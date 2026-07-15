@@ -1,0 +1,74 @@
+<form
+          class="form"
+          [formGroup]="loginForm"
+          (ngSubmit)="onLoginSubmit()"
+          novalidate
+        >
+          <h2 class="form__title">Heureux de vous revoir</h2>
+          <p class="form__sub">Connectez-vous pour suivre vos réclamations.</p>
+
+          <!-- Identifiant -->
+          <div class="field">
+            <label class="field__label" for="login-identifier">Identifiant client ou e-mail</label>
+            <input
+              id="login-identifier"
+              class="field__input"
+              [class.field__input--error]="f_login['identifier'].invalid && f_login['identifier'].touched"
+              type="text"
+              formControlName="identifier"
+              placeholder="Ex : 04217836 ou nom@mail.com"
+              autocomplete="username"
+            />
+            @if (f_login['identifier'].invalid && f_login['identifier'].touched) {
+              <span class="field__error">Ce champ est requis.</span>
+            }
+          </div>
+
+          <!-- Mot de passe -->
+          <div class="field">
+            <label class="field__label" for="login-password">Mot de passe</label>
+            <div class="field__password-wrap">
+              <input
+                id="login-password"
+                class="field__input"
+                [class.field__input--error]="f_login['password'].invalid && f_login['password'].touched"
+                [type]="showLoginPassword ? 'text' : 'password'"
+                formControlName="password"
+                placeholder="••••••••"
+                autocomplete="current-password"
+              />
+              <button type="button" class="field__eye" (click)="toggle()" [attr.aria-label]="showLoginPassword ? 'Masquer' : 'Afficher'">
+                @if (!showLoginPassword) {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                } @else {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19C5 19 1 12 1 12a18.1 18.1 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.15 18.15 0 0 1-2.16 3.19"/>
+                    <line x1="1" y1="1" x2="23" y2="23"/>
+                  </svg>
+                }
+              </button>
+            </div>
+            @if (f_login['password'].invalid && f_login['password'].touched) {
+              <span class="field__error">Ce champ est requis.</span>
+            }
+          </div>
+
+          <!-- Remember / Forgot -->
+          <div class="form__row-between">
+            <label class="checkbox">
+              <input type="checkbox" class="checkbox__input" formControlName="remember" />
+              <span class="checkbox__label">Se souvenir de moi</span>
+            </label>
+            <a href="#" class="link">Mot de passe oublié ?</a>
+          </div>
+
+          <button type="submit" class="btn-submit">Se connecter</button>
+
+          <p class="form__switch">
+            Pas encore de compte ?
+            <button type="button" class="link link--bold" (click)="goToRegister()">Créer un compte</button>
+          </p>
+        </form>

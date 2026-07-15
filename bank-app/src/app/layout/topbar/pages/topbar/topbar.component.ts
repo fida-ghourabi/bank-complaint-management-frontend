@@ -6,8 +6,8 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { NotificationComponent } from './components/notification/notification.component';
-import { UserType } from './enums/usertype.enum';
+import { NotificationComponent } from '../../components/notification/notification.component';
+import { UserType } from '../../enums/usertype.enum';
 @Component({
   selector: 'app-topbar',
   standalone: true,
