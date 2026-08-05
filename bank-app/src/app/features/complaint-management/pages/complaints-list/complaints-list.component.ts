@@ -12,6 +12,7 @@ import { Complaint } from '../../../../shared/models/complaint.model';
 
 import { CATEGORIES } from '../../../../shared/data/categories.data';
 import { MOCK_COMPLAINTS } from '../../../../shared/data/mock-complaints.data';
+import { ComplaintService } from '../../../complaints/services/complaint.service';
 
 /* ── COMPONENT ────────────────────────────────────── */
 
@@ -50,20 +51,50 @@ export class ComplaintsListComponent implements OnInit {
   get totalPages() { return Math.ceil(this.filtered.length / this.pageSize); }
   get pageNums()   { return Array.from({ length: this.totalPages }, (_, i) => i + 1); }
 
-  agentName     = 'Sonia Rekik';
-  agentInitials = 'SR';
+  agentName    = ''; 
+  agentInitials = '';
 
   readonly categories       = CATEGORIES;
   readonly ComplaintStatus  = ComplaintStatus;
+  constructor( private complaintService:ComplaintService) {}
+
 
   ngOnInit(): void {
-    setTimeout(() => {
-      this.complaints = MOCK_COMPLAINTS;
-      this.refresh();
-      this.loading = false;
-    }, 600);
-  }
+    this.agentName = localStorage.getItem('user_full_name') || '';
+      const names = this.agentName.split(' ');
+     this.agentInitials =
+         names
+        .map(n => n.charAt(0))
+        .join('')
+        .substring(0, 2)
+        .toUpperCase();
 
+   this.complaintService
+    .getAssignedComplaints()
+    .subscribe({
+
+        next: complaints => {
+            console.log('Assigned complaints:', complaints);
+            
+            this.complaints = complaints;
+
+            this.refresh();
+
+            this.loading = false;
+
+        },
+
+        error: err => {
+
+            console.error(err);
+
+            this.loading = false;
+
+        }
+
+    });
+  }
+   
   /* ── FILTERS ──────────────────────────────────── */
 
   setStatus(s: ComplaintStatus | null): void {
@@ -155,7 +186,31 @@ export class ComplaintsListComponent implements OnInit {
   /* ── DETAIL ───────────────────────────────────── */
 
   openDetail(item: Complaint): void {
-    this.detail = item;
+    this.loading = true;
+
+    this.complaintService
+        .getComplaintDetails(item.id)
+        .subscribe({
+
+            next: complaint => {
+
+                this.detail = complaint;
+
+                this.loading = false;
+                console.log('Complaint details:', complaint);
+
+            },
+
+            error: err => {
+
+                console.error(err);
+
+                this.loading = false;
+
+            }
+
+        });
+
   }
 
   closeDetail(): void {

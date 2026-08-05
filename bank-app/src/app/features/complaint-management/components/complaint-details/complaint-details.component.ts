@@ -11,8 +11,12 @@ import { CategoryOption }    from '../../../../shared/models/category-option.mod
 import { CATEGORIES }        from '../../../../shared/data/categories.data';
 import { NORMALFLOW }        from '../../../../shared/constants/normalFlow.constants';
 import { STATUS_ORDER }      from '../../../../shared/constants/statusOrder.constants';
-import { AGENTS }        from '../../data/agents.data';
 import { TRANSFERT }        from '../../data/Transfert.data';
+import { MessageService } from '../../../complaints/services/message.service';
+import { AttachmentService } from '../../../complaints/services/attachment.service';
+import { Attachment } from '../../../../shared/models/attachment.model';
+import { ComplaintService } from '../../../complaints/services/complaint.service';
+import { ComplaintTransferService } from '../../../../shared/enums/complaint-transfer-service.enum';
 
 type ModalType = 'resolve' | 'close' | 'reject' | null;
 
@@ -36,8 +40,7 @@ export class ComplaintDetailsComponent implements OnChanges {
 
   readonly ComplaintStatus = ComplaintStatus;
   readonly categories: CategoryOption[] = CATEGORIES;
-  readonly agents = AGENTS;
-    readonly transfert = TRANSFERT;
+  readonly transfert = TRANSFERT;
 
 
   private readonly normalFlow  = NORMALFLOW;
@@ -49,6 +52,10 @@ export class ComplaintDetailsComponent implements OnChanges {
   replyText = '';
   modal: ModalType = null;
   modalNote = '';
+  selectedFiles:File[]=[];
+
+   constructor(  private attachmentService:AttachmentService,private messageService:MessageService, private complaintService:ComplaintService) {}
+
 
   ngOnChanges(): void {
     this.replyText = '';
@@ -81,16 +88,28 @@ export class ComplaintDetailsComponent implements OnChanges {
 
   /* ── AGENT ACTIONS ──────────────────────────── */
 
-  takeCharge(): void {
-    this.complaint.status = ComplaintStatus.ENCOURS;
-    this.complaint.history?.unshift({ status: ComplaintStatus.ENCOURS, date: new Date(), by: this.agentName });
-    this.complaint.thread.push({
-      isAgent: true,
-      text:    'Bonjour, votre réclamation a bien été prise en charge. Nous revenons vers vous dans les meilleurs délais.',
-      date:    new Date()
+takeCharge(): void {
+
+  this.complaintService
+    .changeStatus(
+      this.complaint.id,
+      ComplaintStatus.ENCOURS
+    )
+    .subscribe({
+
+      next: () => {
+
+        this.complaint.status = ComplaintStatus.ENCOURS;
+
+        this.statusChanged.emit(this.complaint);
+
+      },
+
+      error: err => console.error(err)
+
     });
-    this.statusChanged.emit(this.complaint);
-  }
+
+}
 
   openModal(type: Exclude<ModalType, null>): void {
     this.modal = type;
@@ -103,59 +122,282 @@ export class ComplaintDetailsComponent implements OnChanges {
   }
 
   resolveComplaint(): void {
-    this.complaint.status = ComplaintStatus.RESOLUE;
-    this.complaint.history?.unshift({ status: ComplaintStatus.RESOLUE, date: new Date(), by: this.agentName });
-    this.complaint.thread.push({
-      isAgent: true,
-      text:    'Votre dossier a été traité et est maintenant marqué comme résolu. N\'hésitez pas à nous contacter si vous avez d\'autres questions.',
-      date:    new Date()
+
+    this.complaintService
+      .changeStatus(
+        this.complaint.id,
+        ComplaintStatus.RESOLUE
+      )
+      .subscribe({
+
+        next: () => {
+
+          this.complaint.status = ComplaintStatus.RESOLUE;
+
+          this.statusChanged.emit(this.complaint);
+
+          this.closeModal();
+
+        },
+
+        error: err => console.error(err)
+
+      });
+
+  }
+
+closeComplaint(): void {
+
+  this.complaintService
+    .changeStatus(
+      this.complaint.id,
+      ComplaintStatus.CLOTUREE
+    )
+    .subscribe({
+
+      next: () => {
+
+        this.complaint.status = ComplaintStatus.CLOTUREE;
+        this.complaint.closed = true;
+
+        this.statusChanged.emit(this.complaint);
+
+        this.closeModal();
+
+      },
+
+      error: err => console.error(err)
+
     });
-    this.statusChanged.emit(this.complaint);
-    this.closeModal();
+
+}
+
+rejectComplaint(): void {
+
+  if (!this.modalNote.trim()) {
+    return;
   }
 
-  closeComplaint(): void {
-    this.complaint.status = ComplaintStatus.CLOTUREE;
-    this.complaint.closed = true;
-    this.complaint.history?.unshift({ status: ComplaintStatus.CLOTUREE, date: new Date(), by: this.agentName });
-    if (this.modalNote.trim()) {
-      this.complaint.thread.push({ isAgent: true, text: this.modalNote.trim(), date: new Date() });
-    }
-    this.statusChanged.emit(this.complaint);
-    this.closeModal();
-  }
+  this.complaintService
+    .rejectComplaint(
+      this.complaint.id,
+      this.modalNote
+    )
+    .subscribe({
 
-  rejectComplaint(): void {
-    if (!this.modalNote.trim()) return;
-    this.complaint.status          = ComplaintStatus.REJETEE;
-    this.complaint.closed          = true;
-    this.complaint.rejectionReason = this.modalNote.trim();
-    this.complaint.history?.unshift({ status: ComplaintStatus.REJETEE, date: new Date(), by: this.agentName });
-    this.complaint.thread.push({
-      isAgent: true,
-      text:    `Votre réclamation a été rejetée pour le motif suivant : ${this.modalNote.trim()}`,
-      date:    new Date()
+      next: () => {
+
+        this.complaint.status = ComplaintStatus.REJETEE;
+        this.complaint.closed = true;
+        this.complaint.rejectionReason = this.modalNote;
+
+        this.statusChanged.emit(this.complaint);
+
+        this.closeModal();
+
+      },
+
+      error: err => console.error(err)
+
     });
-    this.statusChanged.emit(this.complaint);
-    this.closeModal();
+
+}
+
+changePriority(
+  p: ComplaintPriority
+): void {
+
+
+  const oldPriority = this.complaint.priority;
+
+
+  this.complaintService
+    .changePriority(
+      this.complaint.id,
+      p
+    )
+    .subscribe({
+
+      next: () => {
+
+
+        this.complaint.priority = p;
+
+
+        this.statusChanged.emit(
+          this.complaint
+        );
+
+
+      },
+
+
+      error: err => {
+
+
+        console.error(
+          'Erreur changement priorité',
+          err
+        );
+
+
+        // rollback si erreur
+        this.complaint.priority = oldPriority;
+
+
+      }
+
+    });
+
+}
+
+
+changeTransfer(
+  service: ComplaintTransferService
+): void {
+
+  this.complaintService
+    .transferComplaint(
+      this.complaint.id,
+      service
+    )
+    .subscribe({
+
+      next: () => {
+
+        this.complaint.transfertTo = service;
+
+        this.statusChanged.emit(
+          this.complaint
+        );
+
+      },
+
+      error: err => {
+        console.error(
+          "Erreur transfert service",
+          err
+        );
+      }
+
+    });
+
+}
+
+    downloadAttachment(att: Attachment): void {
+  
+    this.attachmentService
+        .download(att.id)
+        .subscribe({
+  
+          next: (blob) => {
+  
+            const url = window.URL.createObjectURL(blob);
+  
+            const link = document.createElement('a');
+  
+            link.href = url;
+  
+            link.download = att.fileName;
+  
+            link.click();
+  
+            window.URL.revokeObjectURL(url);
+          },
+  
+          error: err => {
+            console.error('Erreur téléchargement', err);
+          }
+  
+        });
+  
+  }
+  
+  
+  onFilesSelected(event:any){
+  
+  
+  const files =
+  event.target.files;
+  
+  
+  this.selectedFiles =
+  Array.from(files);
+  
+  
   }
 
-  changePriority(p: ComplaintPriority): void {
-    this.complaint.priority = p;
-    this.statusChanged.emit(this.complaint);
-  }
+  removeFile(index: number): void {
+
+  this.selectedFiles.splice(index,1);
+
+}
 
   /* ── REPLY ──────────────────────────────────── */
 
   sendReply(): void {
-    if (!this.replyText.trim()) return;
+
+    if(!this.replyText.trim())
+    return;
+
+
+
+    this.messageService
+    .createMessage(
+    this.complaint.id,
+    this.replyText,
+    this.selectedFiles
+    )
+    .subscribe({
+
+    next:(message)=>{
+
+    console.log('Message créé', message);
+
     this.complaint.thread.push({
-      isAgent: true,
-      text:    this.replyText.trim(),
-      date:    new Date()
+
+    isAgent:true,
+
+    text:message.content,
+
+    date:new Date(message.createdAt),
+
+    attachments:
+    message.attachments ?? []
+
     });
-    this.replyText = '';
+
+
+    this.replyText='';
+
+    this.selectedFiles=[];
+
+
+
+    },
+
+
+    error:(err)=>{
+
+    console.error(
+    "Erreur création message",
+    err
+    );
+
+    }
+
+
+});
+
+
   }
+
+
+
+
+
+
+  
 
   /* ── HELPERS ────────────────────────────────── */
 

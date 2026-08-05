@@ -33,6 +33,9 @@ import { ComplaintStepAttachmentsComponent } from '../../components/complaint-st
 import { ComplaintStepSummaryComponent } from '../../components/complaint-step-summary/complaint-step-summary.component';
 import { ComplaintNavigationComponent } from '../../components/complaint-navigation/complaint-navigation.component';
 import { ComplaintSuccessComponent } from '../../components/complaint-success/complaint-success.component';
+import { ComplaintService } from '../../services/complaint.service';
+import { BankCardService } from '../../../../core/services/bank-card.service';
+import { BankAccountService } from '../../../../core/services/bank-account.service';
 
 @Component({
   selector: 'app-create-complaint',
@@ -66,6 +69,8 @@ export class CreateComplaintComponent implements OnInit, OnDestroy {
   referenceNumber = '';
 
   selectedFiles: File[] = [];
+  clientAccounts : AccountOption[] = [];
+  clientCards : CardOption[] = [];
 
   private subs = new Subscription();
 
@@ -79,15 +84,18 @@ export class CreateComplaintComponent implements OnInit, OnDestroy {
   readonly channels = CHANNELS;
   readonly priorities = PRIORITIES;
   readonly agencies = AGENCIES;
-  readonly clientAccounts = CLIENT_ACCOUNTS;
-  readonly clientCards = CLIENT_CARDS;
+
   readonly steps = STEPS;
 
   /* ── CONSTRUCTOR ───────────────────────────────────────── */
 
   constructor(
     private fb: FormBuilder,
-    private router: Router
+    private router: Router,
+    private complaintService: ComplaintService,
+    private bankAccountService: BankAccountService,
+    private bankCardService: BankCardService
+
   ) {}
 
   /* ── LIFECYCLE ─────────────────────────────────────────── */
@@ -95,12 +103,109 @@ export class CreateComplaintComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.buildForm();
     this.watchCategory();
+
+    this.loadClientAccounts();
+
+    this.loadClientCards();
+
   }
 
   ngOnDestroy(): void {
     this.subs.unsubscribe();
   }
 
+
+  private loadClientAccounts():void{
+
+
+    this.bankAccountService
+    .getMyAccounts()
+    .subscribe({
+
+    next:(accounts)=>{
+
+    console.log('Comptes récupérés', accounts);
+    this.clientAccounts =
+    accounts.map(account => ({
+
+
+    id: account.id,
+
+
+  
+    label:`${account.type} ${account.accountNumber}`,
+
+    type: account.type.toLowerCase() as
+          'courant' | 'epargne' | 'devise'
+
+
+    }));
+
+
+    },
+
+
+    error:(error)=>{
+
+    console.error(
+    'Erreur récupération comptes',
+    error
+    );
+
+    }
+
+
+    });
+
+
+  }
+
+
+
+  private loadClientCards():void{
+
+
+      this.bankCardService
+      .getMyCards()
+      .subscribe({
+
+      next:(cards)=>{
+
+      console.log('Cartes récupérées', cards);
+
+      this.clientCards =
+      cards.map(card => ({
+
+
+      id:card.id,
+
+
+      label:
+      `${card.type} ${card.maskedCardNumber}`
+
+
+      }));
+
+
+      },
+
+
+      error:(error)=>{
+
+
+      console.error(
+      'Erreur récupération cartes',
+      error
+      );
+
+
+      }
+
+
+      });
+
+
+      }
   /* ── FORM ──────────────────────────────────────────────── */
 
   private buildForm(): void {
@@ -237,23 +342,173 @@ export class CreateComplaintComponent implements OnInit, OnDestroy {
   /* ── SUBMIT ────────────────────────────────────────────── */
 
   onSubmit(): void {
+    
     this.submitted = true;
+
     this.form.markAllAsTouched();
 
+
     if (this.form.invalid) {
-      document.querySelector('.ng-invalid')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.querySelector('.ng-invalid')
+        ?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center'
+        });
+
       return;
     }
 
-    this.isSubmitting = true;
-    const payload = { ...this.form.value, files: this.selectedFiles };
-    console.log('Complaint payload:', payload);
 
-    setTimeout(() => {
-      this.isSubmitting = false;
-      this.submitSuccess = true;
-      this.referenceNumber = this.generateReference();
-    }, 1800);
+    this.isSubmitting = true;
+
+
+    const value = this.form.value;
+
+
+    const formData = new FormData();
+
+
+    formData.append(
+      'Category',
+      value.category
+    );
+
+
+    formData.append(
+      'SubCategory',
+      value.subcategory
+    );
+
+
+    formData.append(
+      'RelatedBankAccountId',
+      value.accountId
+    );
+
+
+    if(value.cardId){
+
+      formData.append(
+        'RelatedBankCardId',
+        value.cardId
+      );
+
+    }
+
+
+    formData.append(
+      'Subject',
+      value.subject
+    );
+
+
+    formData.append(
+      'Description',
+      value.description
+    );
+
+
+
+    formData.append(
+      'IncidentDate',
+      `${value.dateIncident}T00:00:00`
+    );
+
+
+    formData.append(
+      'IncidentTime',
+      `${value.timeIncident}:00`
+    );
+
+
+
+    formData.append(
+      'Location',
+      value.location
+    );
+
+
+
+    formData.append(
+      'Channel',
+      value.channel
+    );
+
+
+
+    if(value.agencyId){
+
+      formData.append(
+        'BranchName',
+        value.agencyId
+      );
+
+    }
+
+
+
+    if(value.financialImpact){
+
+       formData.append(
+      'FinancialImpact',
+       value.amount.toString().replace(',', '.')
+  );
+
+    }
+
+
+
+    formData.append(
+      'Priority',
+      value.priority
+    );
+
+
+
+    this.selectedFiles.forEach(file => {
+
+      formData.append(
+        'Attachments',
+        file
+      );
+
+    });
+
+
+    console.log('FormData envoyé :');
+
+    formData.forEach((value, key) => {
+      console.log(key, value);
+    });
+    this.complaintService
+        .createComplaint(formData)
+        .subscribe({
+
+          next:(response)=>{
+
+            this.isSubmitting=false;
+
+            this.submitSuccess=true;
+
+            this.referenceNumber =
+              response.referenceNumber;
+
+          },
+
+
+          error:(err)=>{
+
+            this.isSubmitting=false;
+
+            console.error(
+              "Erreur création réclamation",
+              err
+            );
+
+          }
+
+        });
+
   }
 
   /* ── HELPERS ───────────────────────────────────────────── */

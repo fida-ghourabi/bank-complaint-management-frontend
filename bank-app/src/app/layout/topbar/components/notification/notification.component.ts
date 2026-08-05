@@ -47,7 +47,7 @@ export class NotificationComponent implements OnInit {
   ) {}
  
   ngOnInit(): void {
-    this.notificationService.init(this.userType);
+    this.notificationService.init();
     this.notifications$ = this.notificationService.notifications$;
     this.unreadCount$ = this.notificationService.unreadCount$;
   }
@@ -86,14 +86,63 @@ export class NotificationComponent implements OnInit {
     this.notificationService.markAllAsRead();
   }
  
-  open(notif: ReclamationNotification): void {
-    this.notificationService.markAsRead(notif.id);
-    this.isOpen = false;
-    if (!notif.reclamationId) return;
- 
-    const base = this.isAgent ? '/reclamations' : '/mes-reclamations';
-    this.router.navigate([base, notif.reclamationId]);
+  getUserRole(): string {
+  return localStorage.getItem('user_role') ?? '';
+}
+
+open(notif: ReclamationNotification): void {
+
+  this.notificationService.markAsRead(notif.id);
+
+  this.isOpen = false;
+
+
+  if (!notif.reclamationId) {
+    return;
   }
+
+
+  const role = this.getUserRole();
+
+
+  switch(role) {
+
+    case 'Agent':
+
+      this.router.navigate([
+        '/management/complaints',
+        
+      ]);
+
+      break;
+
+
+    case 'Client':
+
+      this.router.navigate([
+        '/complaints/list',
+      
+      ]);
+
+      break;
+
+
+    case 'Admin':
+
+      this.router.navigate([
+        '/admin/dashboard'
+      ]);
+
+      break;
+
+
+    default:
+
+      console.error('Role inconnu:', role);
+
+  }
+
+}
  
   iconFor(type: NotifType): string {
     return this.notificationService.iconFor(type);

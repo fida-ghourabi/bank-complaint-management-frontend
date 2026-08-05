@@ -6,6 +6,8 @@ import {
   Validators,
 
 } from '@angular/forms';
+import { AuthService } from '../../../../core/services/auth.service';
+import { Router } from '@angular/router';
 @Component({
   selector: 'app-login',
   standalone: true,
@@ -25,7 +27,7 @@ export class LoginComponent {
     @Output()
     loginSuccess = new EventEmitter<string>();
 
-    constructor(private fb: FormBuilder) {}
+    constructor(private fb: FormBuilder, private authService:AuthService, private router: Router) {}
 
   
 
@@ -55,9 +57,82 @@ export class LoginComponent {
 
   onLoginSubmit(): void {
     if (this.loginForm.invalid) { this.loginForm.markAllAsTouched(); return; }
-    // TODO: this.authService.login(this.loginForm.value).subscribe(...)
-    this.loginSuccess.emit("Connexion réussie. Redirection en cours...");
+    
+  const request = {
+
+  email:this.loginForm.value.identifier,
+
+  password:this.loginForm.value.password
+
+  };
+
+
+
+  this.authService
+  .login(request)
+  .subscribe({
+
+  next:(response)=>{
+
+
+  console.log(
+  "Utilisateur connecté",
+  response
+  );
+
+  this.authService.saveAuthentication(response);
+
+  switch(response.role){
+
+case 'Admin':
+
+this.router.navigate(['/admin/dashboard']);
+
+break;
+
+case 'Agent':
+
+this.router.navigate(['/management/complaints']);
+
+break;
+
+case 'Client':
+
+this.router.navigate(['/complaints/list']);
+
+break;
+
+default:
+
+this.router.navigate(['/']);
+
+break;
+
+}
+
+
+  this.loginSuccess.emit(
+  "Connexion réussie"
+  );
+
+
+
+  },
+
+
+  error:(error)=>{
+
+
+  console.error(error);
+
+
+
   }
+
+  });
+
+
+    }
 
   goToRegister() {
   this.changeTab.emit('register');

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, OnInit } from '@angular/core';
 import { CommonModule, DecimalPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -13,6 +13,13 @@ import { NORMALFLOW }        from '../../../../shared/constants/normalFlow.const
 import { STATUS_ORDER }      from '../../../../shared/constants/statusOrder.constants';
 import { AGENTS }             from '../../../complaint-management/data/agents.data';
 import { TRANSFERT }          from '../../../complaint-management/data/Transfert.data';
+import { ComplaintTransferService } from '../../../../shared/enums/complaint-transfer-service.enum';
+import { Attachment } from '../../../../shared/models/attachment.model';
+import { AttachmentService } from '../../../complaints/services/attachment.service';
+import { MessageService } from '../../../complaints/services/message.service';
+import { ComplaintService } from '../../../complaints/services/complaint.service';
+import { Agent } from '../../../../shared/models/agent.model';
+import { AgentService } from '../../../users-management/services/agent.service';
 
 
 
@@ -23,7 +30,7 @@ import { TRANSFERT }          from '../../../complaint-management/data/Transfert
   templateUrl: './admin-complaint-detail.component.html',
   styleUrl:    './admin-complaint-detail.component.scss'
 })
-export class AdminComplaintDetailComponent implements OnChanges {
+export class AdminComplaintDetailComponent implements  OnInit, OnChanges {
 
   /** La réclamation consultée par l'administrateur */
   @Input() complaint!: Complaint;
@@ -36,15 +43,9 @@ export class AdminComplaintDetailComponent implements OnChanges {
 
   readonly ComplaintStatus = ComplaintStatus;
   readonly categories: CategoryOption[] = CATEGORIES;
-  readonly agents    = AGENTS;
   readonly transfert = TRANSFERT;
-  readonly allStatuses = [
-    ComplaintStatus.OUVERTE,
-    ComplaintStatus.ENCOURS,
-    ComplaintStatus.RESOLUE,
-    ComplaintStatus.CLOTUREE,
-    ComplaintStatus.REJETEE
-  ];
+  agents: Agent[] = [];
+ 
 
   private readonly normalFlow  = NORMALFLOW;
   private readonly statusOrder = STATUS_ORDER;
@@ -53,9 +54,49 @@ export class AdminComplaintDetailComponent implements OnChanges {
   adminInitials = 'AC';
 
 
+    rejectReason = '';
+
+    showRejectModal = false;
+
+allStatuses = [
+  ComplaintStatus.OUVERTE,
+  ComplaintStatus.ENCOURS,
+  ComplaintStatus.RESOLUE,
+  ComplaintStatus.CLOTUREE,
+  ComplaintStatus.REJETEE
+];
+
   overrideStatus: ComplaintStatus | '' = '';
   showOverrideConfirm = false;
+   constructor(  private attachmentService:AttachmentService,private messageService:MessageService, private complaintService:ComplaintService, private agentService:AgentService) {}
 
+
+   ngOnInit(): void {
+    
+
+    this.loadAgents();
+
+  }
+
+  loadAgents(): void {
+
+    this.agentService.getAllAgents().subscribe({
+
+      next: agents => {
+
+        this.agents = agents;
+        console.log('Agents chargés', agents);
+      },
+
+      error: err => {
+
+        console.error(err);
+
+      }
+
+    });
+
+}
   ngOnChanges(): void {
     this.overrideStatus = '';
     this.showOverrideConfirm = false;
@@ -88,25 +129,162 @@ export class AdminComplaintDetailComponent implements OnChanges {
 
   /* ── ACTIONS ADMIN ──────────────────────────── */
 
-  reassign(agent: string | null): void {
-    this.complaint.assignedTo = agent ?? undefined;
-    this.complaintUpdated.emit(this.complaint);
+ reassign(agentId: string | null): void {
+
+  if (!agentId) {
+
+    this.complaint.assignedAgentId = undefined;
+    this.complaint.assignedTo = undefined;
+
+    return;
   }
 
-  transfer(service: string | null): void {
-    this.complaint.transfertTo = service ?? undefined;
-    this.complaintUpdated.emit(this.complaint);
-  }
+  this.complaintService
+    .assignAgent(
+      this.complaint.id,
+      agentId
+    )
+    .subscribe({
+
+      next: () => {
+
+        const agent = this.agents.find(
+          a => a.id === agentId
+        );
+
+        this.complaint.assignedAgentId = agentId;
+
+        this.complaint.assignedTo =
+          agent
+            ? `${agent.firstName} ${agent.lastName}`
+            : '';
+
+        this.complaintUpdated.emit(
+          this.complaint
+        );
+
+      },
+
+      error: err => {
+
+        console.error(
+          'Erreur affectation agent',
+          err
+        );
+
+      }
+
+    });
+
+}
+
+ 
+
+  changeTransfer(
+  service: ComplaintTransferService
+): void {
+
+  this.complaintService
+    .transferComplaint(
+      this.complaint.id,
+      service
+    )
+    .subscribe({
+
+      next: () => {
+
+        this.complaint.transfertTo = service;
+
+        this.complaintUpdated.emit(
+          this.complaint
+        );
+
+      },
+
+      error: err => {
+        console.error(
+          "Erreur transfert service",
+          err
+        );
+      }
+
+    });
+
+}
+
+
 
   changePriority(p: ComplaintPriority): void {
-    this.complaint.priority = p;
-    this.complaintUpdated.emit(this.complaint);
+ 
+
+      const oldPriority = this.complaint.priority;
+
+
+      this.complaintService
+        .changePriority(
+          this.complaint.id,
+          p
+        )
+        .subscribe({
+
+          next: () => {
+
+
+            this.complaint.priority = p;
+
+
+            this.complaintUpdated.emit(
+              this.complaint
+            );
+
+
+          },
+
+
+          error: err => {
+
+
+            console.error(
+              'Erreur changement priorité',
+              err
+            );
+
+
+            // rollback si erreur
+            this.complaint.priority = oldPriority;
+
+
+          }
+
+        });
+
+
   }
 
-  askOverrideStatus(s: ComplaintStatus | ''): void {
-    this.overrideStatus = s;
-    this.showOverrideConfirm = !!s && s !== this.complaint.status;
-  }
+askOverrideStatus(status: ComplaintStatus): void {
+
+
+this.overrideStatus = status;
+
+
+
+// si rejet => popup reason
+
+if(status === ComplaintStatus.REJETEE){
+
+  this.showRejectModal = true;
+
+  return;
+
+}
+
+
+// sinon changement normal
+
+this.updateStatus(status);
+
+
+}
 
   confirmOverrideStatus(): void {
     if (!this.overrideStatus) return;
@@ -121,6 +299,154 @@ export class AdminComplaintDetailComponent implements OnChanges {
     this.showOverrideConfirm = false;
     this.overrideStatus = '';
   }
+
+ downloadAttachment(att: Attachment): void {
+  
+    this.attachmentService
+        .download(att.id)
+        .subscribe({
+  
+          next: (blob) => {
+  
+            const url = window.URL.createObjectURL(blob);
+  
+            const link = document.createElement('a');
+  
+            link.href = url;
+  
+            link.download = att.fileName;
+  
+            link.click();
+  
+            window.URL.revokeObjectURL(url);
+          },
+  
+          error: err => {
+            console.error('Erreur téléchargement', err);
+          }
+  
+        });
+  
+  }
+
+  updateStatus(status: ComplaintStatus): void {
+
+         console.log(
+    "Changement status",
+    status
+    );
+    this.complaintService
+    .changeStatus(
+      this.complaint.id,
+      status
+    )
+      
+    .subscribe({
+
+    next:()=>{
+
+
+    this.complaint.status = status;
+
+
+    this.overrideStatus = '';
+
+    console.log(
+    "Status modifié",
+    status
+    );
+   
+      this.complaintUpdated.emit(
+          this.complaint
+        );
+
+    },
+
+
+    error:(err)=>{
+
+    console.error(
+    "Erreur changement status",
+    err
+    );
+
+    }
+
+    });
+
+
+}
+  
+ confirmReject():void{
+
+
+  if(!this.rejectReason.trim())
+  return;
+
+
+
+  this.complaintService
+  .rejectComplaint(
+  this.complaint.id,
+  this.rejectReason
+  )
+
+  .subscribe({
+
+  next:()=>{
+
+
+  this.complaint.status =
+  ComplaintStatus.REJETEE;
+
+
+
+  this.complaint.rejectionReason =
+  this.rejectReason;
+
+
+
+  this.showRejectModal=false;
+
+
+  this.rejectReason='';
+
+  this.overrideStatus='';
+
+  this.complaintUpdated.emit(
+          this.complaint
+        );
+
+  },
+
+
+  error:(err)=>{
+
+  console.error(
+  "Erreur rejet",
+  err
+  );
+
+
+  }
+
+  });
+
+
+}
+
+
+cancelReject():void{
+
+this.showRejectModal=false;
+
+this.rejectReason='';
+
+this.overrideStatus='';
+
+}
+
+
 
 
 

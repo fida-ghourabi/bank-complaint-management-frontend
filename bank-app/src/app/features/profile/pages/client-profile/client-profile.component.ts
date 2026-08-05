@@ -6,6 +6,7 @@ import { MOCK_PROFILE } from '../../data/mock-profile-client.data';
 
 import { LinkedAccount } from '../../models/linked-account.model';
 import { MOCK_ACCOUNTS } from '../../data/linked-account.data';
+import { ProfileService } from '../../services/profile.service';
 
 /* ── COMPONENT ────────────────────────────────────── */
 
@@ -32,6 +33,10 @@ export class ClientProfileComponent implements OnInit {
 
   saveSuccess = false;
 
+  constructor(
+  private profileService:ProfileService
+  ){}
+
   get initials(): string {
     return (this.profile?.name ?? '?')
       .split(' ').map(p => p.charAt(0)).join('').slice(0, 2).toUpperCase();
@@ -42,11 +47,71 @@ export class ClientProfileComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    setTimeout(() => {
-      this.profile  = MOCK_PROFILE;
-      this.accounts = MOCK_ACCOUNTS;
-      this.loading  = false;
-    }, 550);
+  this.profileService
+  .getClientProfile()
+  .subscribe({
+
+  next:(data)=>{
+
+
+  this.profile={
+
+  ...data,
+
+  name:
+  data.firstName + ' ' + data.lastName,
+
+  numeroClient:
+  data.customerNumber,
+
+  phone:
+  data.phoneNumber,
+
+  dateCreated:
+  data.createdAt
+
+  };
+
+
+
+  this.accounts =
+  data.accounts.map((account:any)=>({
+
+  label:
+  `Compte ${account.type}`,
+
+  number:
+  account.accountNumber,
+
+  type:
+  'compte',
+
+  balance:
+  account.balance
+
+  }));
+
+
+  this.loading=false;
+
+
+  },
+
+
+  error:(err)=>{
+
+  console.error(
+  "Erreur chargement profil",
+  err
+  );
+
+  this.loading=false;
+
+  }
+
+
+  });
+
   }
 
   /* ── EDITION INFOS PERSONNELLES ───────────────── */
@@ -62,11 +127,66 @@ export class ClientProfileComponent implements OnInit {
   }
 
   saveProfile(): void {
-    if (!this.formProfile.name.trim() || !this.formProfile.email.trim()) return;
-    this.profile = { ...this.formProfile };
-    this.editMode = false;
-    this.saveSuccess = true;
-    setTimeout(() => this.saveSuccess = false, 3500);
+    const names =
+    this.formProfile.name.split(' ');
+
+
+
+    const request = {
+
+    firstName:
+    names[0],
+
+    lastName:
+    names.slice(1).join(' '),
+
+    email:
+    this.formProfile.email,
+
+    phoneNumber:
+    this.formProfile.phone
+
+    };
+
+
+
+    this.profileService
+    .updateClientProfile(request)
+    .subscribe({
+
+    next:()=>{
+
+
+    this.profile={
+    ...this.formProfile
+    };
+
+
+    this.editMode=false;
+
+
+    this.saveSuccess=true;
+
+
+    setTimeout(()=>{
+    this.saveSuccess=false;
+    },3500);
+
+
+    },
+
+
+    error:(error)=>{
+
+    console.error(
+    "Erreur update profil client",
+    error
+    );
+
+    }
+
+    });
+
   }
 
   /* ── SECURITE / MOT DE PASSE ──────────────────── */
@@ -85,10 +205,58 @@ export class ClientProfileComponent implements OnInit {
       this.pwdError = 'La confirmation ne correspond pas au nouveau mot de passe.';
       return;
     }
-    // Ici : appel API de changement de mot de passe
-    this.pwd = { current: '', next: '', confirm: '' };
-    this.pwdSuccess = true;
-    setTimeout(() => this.pwdSuccess = false, 3500);
+   
+    this.profileService
+    .changeClientPassword({
+
+    oldPassword:this.pwd.current,
+
+    newPassword:this.pwd.next,
+
+    confirmPassword:this.pwd.confirm
+
+    })
+    .subscribe({
+
+    next:()=>{
+
+
+    this.pwd={
+    current:'',
+    next:'',
+    confirm:''
+    };
+
+
+    this.pwdSuccess=true;
+
+
+    setTimeout(()=>{
+    this.pwdSuccess=false;
+    },3500);
+
+
+    },
+
+
+    error:(error)=>{
+
+
+    console.error(
+    "Erreur changement password client",
+    error
+    );
+
+
+    this.pwdError =
+    "Ancien mot de passe incorrect";
+
+
+    }
+
+    });
+
+    
   }
 
   /* ── HELPERS ──────────────────────────────────── */

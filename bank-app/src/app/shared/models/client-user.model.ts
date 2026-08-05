@@ -10,4 +10,6 @@ export interface ClientUser {
   email:         string;
   status:        UserStatus;
   dateCreated:   Date;
+  totalComplaints?: number;
+  openComplaints?: number;
 }

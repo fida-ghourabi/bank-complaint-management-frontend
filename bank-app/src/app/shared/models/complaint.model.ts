@@ -4,6 +4,8 @@ import { ComplaintCategory } from '../enums/complaint-category.enum';
 import { ComplaintChannel } from '../enums/complaint-channel.enum';
 import { ComplaintStatus } from '../enums/complaint-status.enum';
 import { History } from '../models/history.model';
+import { Attachment } from './attachment.model';
+import { ComplaintTransferService } from '../enums/complaint-transfer-service.enum';
 
 export interface Complaint {
   id:               string;
@@ -22,6 +24,7 @@ export interface Complaint {
   timeIncident:    string;
   slaDueDate:       Date;
   history?:         History[];
+  attachments?:  Attachment[];
   files:            number;
   financialAmount?: number;
   unread?:          boolean;
@@ -34,6 +37,7 @@ export interface Complaint {
   phone: string;
   email: string;
   numeroClient: string;
+  assignedAgentId?: string;
   assignedTo?: string;       // nom de l'agent
-  transfertTo?: string;      // nom du service de transfert
+  transfertTo?: ComplaintTransferService;      // nom du service de transfert
 }

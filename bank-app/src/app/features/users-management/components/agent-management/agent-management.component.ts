@@ -4,12 +4,12 @@ import { FormsModule } from '@angular/forms';
 
 import { ComplaintStatus } from '../../../../shared/enums/complaint-status.enum';
 import { Complaint }       from '../../../../shared/models/complaint.model';
-import { MOCK_COMPLAINTS } from '../../../../shared/data/mock-complaints.data';
 
-import { MOCK_AGENTS } from '../../data/mock-agents.data';
 import { UserStatus }  from '../../enums/user-status.enum';
 import { AgentUser }   from '../../../../shared/models/agent-user.model';
 import { AgentVM }     from '../../models/agent-vm.model';
+import { AgentService } from '../../services/agent.service';
+import { Agent } from '../../../../shared/models/agent.model';
 
 type AgentModal = 'add' | 'edit' | null;
 
@@ -48,6 +48,12 @@ export class AgentManagementComponent implements OnInit {
   editingAgent: AgentVM | null = null;
   form = { name: '', email: '', phone: '' };
 
+  private backendAgents: Agent[] = [];
+
+  constructor(
+  private agentService: AgentService
+  ){}
+
   get totalPages(): number {
     return Math.ceil(this.filteredAgents.length / this.pageSize) || 1;
   }
@@ -57,30 +63,74 @@ export class AgentManagementComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    setTimeout(() => {
-      this.complaints = MOCK_COMPLAINTS;
-      this.agents     = MOCK_AGENTS;
-      this.buildViewModels();
-      this.refresh();
-      this.loading = false;
-    }, 600);
+
+
+    this.agentService
+    .getAllAgents()
+    .subscribe({
+
+    next: agents => {
+    console.log("Agents chargés", agents
+    );
+    this.backendAgents = agents;
+
+  this.agents = agents.map(a => ({
+    id: a.id,
+    name: `${a.firstName} ${a.lastName}`,
+    initials: `${a.firstName[0]}${a.lastName[0]}`.toUpperCase(),
+    email: a.email,
+    phone: a.phoneNumber,
+    status: a.status === 'actif'
+      ? UserStatus.ACTIF
+      : UserStatus.INACTIF,
+    dateJoined: new Date(a.createdAt)
+  }));
+
+  this.buildViewModels();
+
+  this.refresh();
+
+  this.loading = false;
+
+
+    },
+
+
+    error:err=>{
+
+    console.error(
+    "Erreur chargement agents",
+    err
+    );
+
+    this.loading=false;
+
+    }
+
+
+    });
   }
 
   /* ── VIEW MODEL ───────────────────────────────── */
 
   private buildViewModels(): void {
-    this.agentsVM = this.agents.map(a => {
-      const own      = this.complaints.filter(c => c.assignedTo === a.name);
-      const enCours  = own.filter(c => c.status === ComplaintStatus.ENCOURS).length;
-      const traitees = own.filter(c => c.status === ComplaintStatus.RESOLUE || c.status === ComplaintStatus.CLOTUREE).length;
-      return {
-        ...a,
-        assignedCount:  own.length,
-        enCoursCount:   enCours,
-        traiteesCount:  traitees,
-        tauxResolution: own.length ? Math.round((traitees / own.length) * 100) : 0
-      };
-    });
+  this.agentsVM = this.agents.map(agent => {
+
+    const backend = this.backendAgents.find(x => x.id === agent.id);
+
+    return {
+
+      ...agent,
+
+      assignedCount: backend?.assignedComplaints ?? 0,
+
+      enCoursCount: backend?.inProgressComplaints ?? 0,
+
+      tauxResolution: Math.round(backend?.resolutionRate ?? 0)
+
+    };
+
+  });
   }
 
   /* ── FILTRES & PAGINATION ─────────────────────── */
@@ -152,43 +202,150 @@ export class AgentManagementComponent implements OnInit {
   }
 
   saveAgent(): void {
-    if (!this.form.name.trim() || !this.form.email.trim()) return;
+      if (!this.form.name.trim() || !this.form.email.trim()) {
+    return;
+  }
 
-    if (this.agentModal === 'edit' && this.editingAgent) {
-      const idx = this.agents.findIndex(a => a.id === this.editingAgent!.id);
-      if (idx !== -1) {
-        this.agents[idx] = {
-          ...this.agents[idx],
-          name:  this.form.name.trim(),
-          email: this.form.email.trim(),
-          phone: this.form.phone.trim()
-        };
+  const names = this.form.name.trim().split(' ');
+
+  const request = {
+    firstName: names[0],
+    lastName: names.slice(1).join(' '),
+    email: this.form.email,
+    phoneNumber: this.form.phone
+  };
+
+
+  // ============================
+  // MODE MODIFICATION
+  // ============================
+  if (this.editingAgent) {
+
+    console.log(
+      'Modification agent:',
+      this.editingAgent.id,
+      request
+    );
+
+
+    this.agentService.updateAgent(
+      this.editingAgent.id,
+      request
+    )
+    .subscribe({
+
+      next: () => {
+
+        console.log(
+          "Agent modifié avec succès"
+        );
+
+        this.closeAgentModal();
+
+        this.ngOnInit();
+
+      },
+
+      error: err => {
+
+        console.error(
+          "Erreur modification agent",
+          err
+        );
+
       }
-    } else {
-      const initials = this.form.name.trim().split(' ').map(p => p.charAt(0)).join('').slice(0, 2).toUpperCase();
-      this.agents.push({
-        id:         'AG-' + Math.random().toString(36).slice(2, 7).toUpperCase(),
-        name:       this.form.name.trim(),
-        initials,
-        email:      this.form.email.trim(),
-        phone:      this.form.phone.trim(),
-        status:     UserStatus.ACTIF,
-        dateJoined: new Date()
-      });
+
+    });
+
+
+    return;
+  }
+
+
+
+  // ============================
+  // MODE AJOUT
+  // ============================
+
+  console.log(
+    'Création agent:',
+    request
+  );
+
+
+  this.agentService.createAgent(request)
+  .subscribe({
+
+    next: created => {
+
+      alert(
+        `Agent créé.\n\nMot de passe temporaire : ${created.temporaryPassword}`
+      );
+
+      this.closeAgentModal();
+
+      this.ngOnInit();
+
+    },
+
+    error: err => {
+
+      console.error(
+        "Erreur création agent",
+        err
+      );
+
     }
 
-    this.buildViewModels();
-    this.refresh(false);
-    this.closeAgentModal();
+  });
+
   }
 
-  toggleAgentStatus(a: AgentVM): void {
-    const idx = this.agents.findIndex(x => x.id === a.id);
-    if (idx === -1) return;
-    this.agents[idx].status = this.agents[idx].status === UserStatus.ACTIF ? UserStatus.INACTIF : UserStatus.ACTIF;
-    this.buildViewModels();
+  toggleAgentStatus(agent: AgentVM): void {
+ const newStatus =
+ agent.status === UserStatus.ACTIF
+ ?
+ UserStatus.INACTIF
+ :
+ UserStatus.ACTIF;
+
+ console.log(
+  `Changement statut agent ${agent.name} (${agent.id}) : ${agent.status} -> ${newStatus}`
+ );
+
+
+ this.agentService.updateStatus(
+   agent.id,
+   newStatus
+ )
+ .subscribe({
+
+   next:()=>{
+
+
+    agent.status=newStatus;
+
+
     this.refresh(false);
-  }
+
+
+   },
+
+
+   error:(err)=>{
+
+    console.error(
+     "Erreur modification statut",
+     err
+    );
+
+   }
+
+ });
+
+
+}
+  
 
   /* ── HELPERS ──────────────────────────────────── */
 

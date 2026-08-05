@@ -43,7 +43,7 @@
           </div>
 
           <!-- CIN + Numéro de compte -->
-          <div class="field-pair">
+         
             <div class="field">
               <label class="field__label" for="reg-cin">CIN</label>
               <input
@@ -60,22 +60,7 @@
               }
             </div>
 
-            <div class="field">
-              <label class="field__label" for="reg-account">Numéro de compte</label>
-              <input
-                id="reg-account"
-                class="field__input"
-                [class.field__input--error]="f_reg['account'].invalid && f_reg['account'].touched"
-                type="text"
-                formControlName="account"
-                placeholder="Ex : 04217836"
-                inputmode="numeric"
-              />
-              @if (f_reg['account'].invalid && f_reg['account'].touched) {
-                <span class="field__error">Ce champ est requis.</span>
-              }
-            </div>
-          </div>
+           
 
           <!-- Email + Téléphone -->
           <div class="field-pair">

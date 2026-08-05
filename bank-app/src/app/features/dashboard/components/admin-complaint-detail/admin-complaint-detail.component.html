@@ -43,11 +43,25 @@
             <label>Agent assigné</label>
             <div class="select-wrap">
               <i class="ti ti-user" aria-hidden="true"></i>
-              <select [ngModel]="complaint.assignedTo" (ngModelChange)="reassign($event)">
-                <option [ngValue]="null">Non assignée</option>
-                @for (agent of agents; track agent) {
-                  <option [value]="agent">{{ agent }}</option>
-                }
+             <select
+                [ngModel]="complaint.assignedAgentId"
+                (ngModelChange)="reassign($event)"
+              >
+
+                  <option [ngValue]="null">
+                      Non assignée
+                  </option>
+
+                  @for (agent of agents; track agent.id) {
+
+                      <option [ngValue]="agent.id">
+
+                          {{ agent.firstName }} {{ agent.lastName }}
+
+                      </option>
+
+                  }
+
               </select>
             </div>
           </div>
@@ -56,10 +70,13 @@
             <label>Service</label>
             <div class="select-wrap">
               <i class="ti ti-arrows-right-left" aria-hidden="true"></i>
-              <select [ngModel]="complaint.transfertTo" (ngModelChange)="transfer($event)">
-                <option [ngValue]="null">Non défini</option>
+              <select [(ngModel)]="complaint.transfertTo" 
+                (ngModelChange)="changeTransfer($event)">
+                  <option [ngValue]="null">Transférer</option>
                 @for (item of transfert; track item) {
-                  <option [value]="item">{{ item }}</option>
+                  <option [ngValue]="item.value">
+                      {{ item.label }}
+                    </option>
                 }
               </select>
             </div>
@@ -104,6 +121,7 @@
         }
       </div>
 
+      
       <!-- REJECTION BANNER -->
       @if (complaint.status === ComplaintStatus.REJETEE) {
         <div class="rej-banner">
@@ -123,6 +141,66 @@
         </div>
 
         <div class="thread-body">
+
+          
+            <!-- DESCRIPTION INITIALE DE LA RECLAMATION -->
+            <div class="msg msg-client">
+
+              <div class="msg-av av-client">
+                <i class="ti ti-user" aria-hidden="true"></i>
+              </div>
+
+
+              <div class="msg-body">
+
+                <div class="msg-meta">
+
+                  <strong>{{ complaint.clientName }}</strong>
+
+                  <span>
+                    {{ complaint.dateCreated | date:'dd/MM/yyyy à HH:mm' }}
+                  </span>
+
+                </div>
+
+
+                <div class="msg-bubble bub-client">
+
+                  <p>
+                    {{ complaint.description }}
+                  </p>
+
+
+                  @if (complaint.attachments && complaint.attachments.length > 0) {
+
+                    <div class="msg-atts">
+
+                      @for (att of complaint.attachments; track att.id) {
+
+                        <button
+                          type="button"
+                          class="att-chip"
+                          (click)="downloadAttachment(att)">
+
+                          <i class="ti ti-file"></i>
+
+                          {{ att.fileName }}
+
+                        </button>
+
+                      }
+
+                    </div>
+
+                  }
+
+                </div>
+
+              </div>
+
+            </div>
+
+
           @for (msg of complaint.thread; track msg.date) {
             <div class="msg" [class.msg-agent]="msg.isAgent">
               <div class="msg-av" [class.av-agent]="msg.isAgent" [class.av-client]="!msg.isAgent">
@@ -138,9 +216,17 @@
                   @if (msg.attachments && msg.attachments.length > 0) {
                     <div class="msg-atts">
                       @for (att of msg.attachments; track att) {
-                        <span class="att-chip">
-                          <i class="ti ti-file" aria-hidden="true"></i>{{ att }}
-                        </span>
+                                                  <button
+                            type="button"
+                            class="att-chip"
+                            (click)="downloadAttachment(att)">
+
+                            <i class="ti ti-file"></i>
+
+                            {{ att.fileName }}
+
+                          </button>
+
                       }
                     </div>
                   }
@@ -229,7 +315,78 @@
           }
         </div>
       </div>
+@if(showRejectModal){
 
+<div class="modal-overlay">
+
+<div class="modal">
+
+
+<div class="modal-header">
+
+<i class="ti ti-ban modal-icon-reject"></i>
+
+<h3>
+Rejeter la réclamation
+</h3>
+
+</div>
+
+
+<p class="modal-desc">
+Veuillez saisir le motif du rejet.
+</p>
+
+
+
+<textarea
+
+class="modal-textarea"
+
+rows="4"
+
+[(ngModel)]="rejectReason"
+
+placeholder="Motif du rejet">
+
+</textarea>
+
+
+
+<div class="modal-actions">
+
+
+<button
+class="modal-cancel"
+(click)="cancelReject()">
+
+Annuler
+
+</button>
+
+
+
+<button
+
+class="modal-confirm btn-reject"
+
+[disabled]="!rejectReason.trim()"
+
+(click)="confirmReject()">
+
+Confirmer
+
+</button>
+
+
+</div>
+
+
+</div>
+
+</div>
+
+}
     </aside>
   </div>
 </div>

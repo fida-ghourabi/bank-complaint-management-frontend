@@ -57,15 +57,15 @@
           </div>
         }
       </div>
-
-      <button type="button" class="footer-item" [attr.title]="collapsed ? 'Mon profil' : null">
+@if (authService.getRole() !== 'Admin') {
+      <button type="button" class="footer-item" [attr.title]="collapsed ? 'Mon profil' : null " (click)="goToProfile()">
         <lucide-icon [img]="User"></lucide-icon>
         @if (!collapsed) {
           <span>Mon profil</span>
         }
       </button>
-
-      <button type="button" class="footer-item logout" [attr.title]="collapsed ? 'Déconnexion' : null">
+    }
+      <button type="button" class="footer-item logout" [attr.title]="collapsed ? 'Déconnexion' : null" (click)="logoutUser()">
         <lucide-icon [img]="LogOut"></lucide-icon>
         @if (!collapsed) {
           <span>Déconnexion</span>

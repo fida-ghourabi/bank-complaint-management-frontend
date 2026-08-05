@@ -10,6 +10,8 @@ import { MOCK_CLIENTS } from '../../data/mock-clients.data';
 import { UserStatus }   from '../../enums/user-status.enum';
 import { ClientUser }   from '../../../../shared/models/client-user.model';
 import { ClientVM }     from '../../models/client-vm.model';
+import { ClientService } from '../../services/client.service';
+import { mapComplaintStatus } from '../../../../shared/mappers/complaint-status.mapper';
 
 /* ── COMPONENT ────────────────────────────────────── */
 
@@ -43,6 +45,10 @@ export class ClientManagementComponent implements OnInit {
   searchFocused = false;
 
   clientDetail: ClientVM | null = null;
+  private backendClientDetails: any = null;
+  constructor(
+  private clientService:ClientService
+  ){}
 
   get totalPages(): number {
     return Math.ceil(this.filteredClients.length / this.pageSize) || 1;
@@ -52,29 +58,103 @@ export class ClientManagementComponent implements OnInit {
     return Array.from({ length: this.totalPages }, (_, i) => i + 1);
   }
 
-  ngOnInit(): void {
-    setTimeout(() => {
-      this.complaints = MOCK_COMPLAINTS;
-      this.clients    = MOCK_CLIENTS;
-      this.buildViewModels();
-      this.refresh();
-      this.loading = false;
-    }, 600);
-  }
+ngOnInit(): void {
+
+
+this.clientService
+.getAllClients()
+.subscribe({
+
+next: clients => {
+
+
+console.log(
+"Clients chargés",
+clients
+);
+
+
+
+this.clients = clients.map(c => ({
+
+id: c.id,
+
+numeroClient: c.customerNumber,
+
+name:
+`${c.firstName} ${c.lastName}`,
+
+initials:
+`${c.firstName[0]}${c.lastName[0]}`,
+
+cin: c.cin,
+
+phone:'',
+
+email:c.email,
+
+status:
+c.status.toLowerCase() as UserStatus,
+
+dateCreated:
+new Date(c.createdAt),
+
+  // ajouter ces deux lignes
+  totalComplaints: c.totalComplaints,
+
+  openComplaints: c.openComplaints
+}));
+
+
+this.buildViewModels();
+
+this.refresh();
+
+this.loading=false;
+
+
+},
+
+
+error:err=>{
+
+console.error(
+"Erreur chargement clients",
+err
+);
+
+this.loading=false;
+
+}
+
+
+});
+
+
+}
 
   /* ── VIEW MODEL ───────────────────────────────── */
 
-  private buildViewModels(): void {
-    this.clientsVM = this.clients.map(cl => {
-      const own  = this.complaints.filter(c => c.clientName === cl.name);
-      const open = own.filter(c => c.status !== ComplaintStatus.CLOTUREE && c.status !== ComplaintStatus.REJETEE).length;
-      return {
-        ...cl,
-        complaintsCount: own.length,
-        openCount:       open
-      };
-    });
-  }
+private buildViewModels(): void {
+
+this.clientsVM = this.clients.map(cl => {
+
+return {
+
+...cl,
+
+complaintsCount:
+(cl as any).totalComplaints ?? 0,
+
+
+openCount:
+(cl as any).openComplaints ?? 0
+
+};
+
+});
+
+}
 
   /* ── FILTRES & PAGINATION ─────────────────────── */
 
@@ -123,27 +203,111 @@ export class ClientManagementComponent implements OnInit {
   /* ── ACTIONS CLIENT ───────────────────────────── */
 
   openClientDetail(c: ClientVM): void {
-    this.clientDetail = c;
-  }
+
+  this.clientService
+    .getClientById(c.id)
+    .subscribe({
+
+      next: detail => {
+
+          this.backendClientDetails = {
+            ...detail,
+
+            complaints: detail.complaints.map((c:any)=>({
+
+              ...c,
+
+              status: mapComplaintStatus(c.status)
+
+            }))
+
+          };
+                  console.log(
+          "Détail client chargé",
+          detail
+        );
+
+        this.clientDetail = {
+
+          ...c,
+
+          phone: detail.phoneNumber,
+
+          dateCreated: new Date(detail.createdAt)
+
+        };
+
+      },
+
+      error: err => {
+        console.error(
+          "Erreur chargement détail client",
+          err
+        );
+      }
+
+    });
+
+}
 
   closeClientDetail(): void {
     this.clientDetail = null;
   }
 
-  clientComplaints(c: ClientVM): Complaint[] {
-    return this.complaints.filter(comp => comp.clientName === c.name);
+clientComplaints(c: ClientVM): any[] {
+
+  return this.backendClientDetails?.complaints ?? [];
+
+}
+
+ 
+
+
+   toggleClientStatus(c: ClientVM): void {
+   const newStatus =
+   c.status === UserStatus.ACTIF
+   ?
+   UserStatus.BLOQUE
+   :
+   UserStatus.ACTIF;
+  
+   console.log(
+    `Changement statut client ${c.name} (${c.id}) : ${c.status} -> ${newStatus}`
+   );
+  
+  
+   this.clientService.updateStatus(
+     c.id,
+     newStatus
+   )
+   .subscribe({
+  
+     next:()=>{
+  
+  
+      c.status=newStatus;
+  
+  
+      this.refresh(false);
+  
+  
+     },
+  
+  
+     error:(err)=>{
+  
+      console.error(
+       "Erreur modification statut",
+       err
+      );
+  
+     }
+  
+   });
+  
+  
   }
 
-  toggleClientStatus(c: ClientVM): void {
-    const idx = this.clients.findIndex(x => x.id === c.id);
-    if (idx === -1) return;
-    this.clients[idx].status = this.clients[idx].status === UserStatus.BLOQUE ? UserStatus.ACTIF : UserStatus.BLOQUE;
-    this.buildViewModels();
-    this.refresh(false);
-    if (this.clientDetail?.id === c.id) {
-      this.clientDetail = this.clientsVM.find(x => x.id === c.id) ?? null;
-    }
-  }
 
   /* ── HELPERS ──────────────────────────────────── */
 

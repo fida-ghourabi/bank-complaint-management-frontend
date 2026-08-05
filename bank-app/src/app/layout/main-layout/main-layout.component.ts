@@ -3,7 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { SidebarComponent } from '../sidebar/sidebar.component';
 import { TopbarComponent } from '../topbar/pages/topbar/topbar.component';
-
+import { AuthService } from '../../core/services/auth.service';
 @Component({
   selector: 'app-main-layout',
   standalone: true,
@@ -22,20 +22,35 @@ export class MainLayoutComponent implements OnInit {
 
   // Source unique : sidebar et topbar affichent la même identité.
   currentUser = {
-    name: 'Amine Ben Salah',
-    role: 'Client particulier'
+    name: '',
+    role: ''
   };
 
   private readonly collapseBreakpoint = 960;
   private readonly isBrowser: boolean;
 
-  constructor(@Inject(PLATFORM_ID) platformId: object) {
+  constructor(@Inject(PLATFORM_ID) platformId: object, private authService: AuthService) {
     this.isBrowser = isPlatformBrowser(platformId);
   }
 
   ngOnInit(): void {
     // window n'existe pas côté serveur (SSR) : on ne lit la largeur
     // qu'une fois dans le navigateur.
+        const user =
+    this.authService.getCurrentUser();
+
+
+
+    if(user){
+
+    this.currentUser = {
+
+    name: user.fullName ?? '',
+    role: user.role ?? ''
+
+    };
+
+    }
     if (this.isBrowser) {
       this.applyResponsiveState(window.innerWidth);
     }

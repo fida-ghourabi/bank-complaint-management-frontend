@@ -4,6 +4,7 @@ import { ComplaintStatus } from '../enums/complaint-status.enum';
 import { ComplaintChannel } from '../enums/complaint-channel.enum';
 import { Complaint } from '../models/complaint.model';
 import { SLA_DAYS } from '../../features/complaints/constants/slaDays.constants';
+import { ComplaintTransferService } from '../enums/complaint-transfer-service.enum';
 
 
 const DAY = 86_400_000;
@@ -34,11 +35,11 @@ export const MOCK_COMPLAINTS: Complaint[] = [{
         slaDueDate: sla(ago(2), ComplaintPriority.CRITICAL),
         files: 2, financialAmount: 89.000, unread: true,
         thread: [
-          { isAgent: false, date: ago(2), text: 'Un débit de 89,000 TND a été prélevé le 22/06 que je ne reconnais pas. Je n\'ai effectué aucun achat ce jour-là. Je demande une opposition et un remboursement immédiat.', attachments: ['releve_juin.pdf'] },
+          { isAgent: false, date: ago(2), text: 'Un débit de 89,000 TND a été prélevé le 22/06 que je ne reconnais pas. Je n\'ai effectué aucun achat ce jour-là. Je demande une opposition et un remboursement immédiat.', attachments: [] },
           { isAgent: true,  date: ago(1), text: 'Bonjour, nous avons bien reçu votre réclamation. Une opposition a été émise sur votre carte. Notre service fraude est en cours d\'investigation. Nous reviendrons vers vous sous 48h avec les conclusions.' }
         ],
         assignedTo: 'Sonia Rekik',
-        transfertTo: 'Service'
+        transfertTo: ComplaintTransferService.CardService
       },
       {
         id: '2', reference: 'REC-2025-661034',
@@ -54,11 +55,11 @@ export const MOCK_COMPLAINTS: Complaint[] = [{
         slaDueDate: sla(ago(3), ComplaintPriority.URGENT),
         files: 2, financialAmount: 440.000, unread: true,
         thread: [
-          { isAgent: false, date: ago(3), text: 'L\'échéance de mon crédit immobilier (440,000 TND) a été prélevée deux fois le 05/06/2025. Je demande le remboursement immédiat du montant prélevé en double.', attachments: ['releve_compte.pdf', 'tableau_amortissement.pdf'] },
+          { isAgent: false, date: ago(3), text: 'L\'échéance de mon crédit immobilier (440,000 TND) a été prélevée deux fois le 05/06/2025. Je demande le remboursement immédiat du montant prélevé en double.', attachments: [] },
           { isAgent: true,  date: ago(2), text: 'Nous avons bien reçu votre réclamation et constatons effectivement le double prélèvement. Le remboursement de 440,000 TND sera effectué sous 24 à 48 heures ouvrées.' }
         ],
         assignedTo: 'Fatma Jendoubi',
-        transfertTo: 'Service'
+        transfertTo: ComplaintTransferService.LoanService
       },
       {
         id: '3', reference: 'REC-2025-612048',
@@ -73,10 +74,10 @@ export const MOCK_COMPLAINTS: Complaint[] = [{
         slaDueDate: sla(ago(1), ComplaintPriority.URGENT),
         files: 1, financialAmount: 1250.000, unread: false,
         thread: [
-          { isAgent: false, date: ago(1), text: 'J\'ai effectué un virement de 1 250,000 TND le 20/06/2025 vers le compte Amen Bank. Le montant a été débité mais le bénéficiaire n\'a rien reçu après 3 jours ouvrés.', attachments: ['ordre_virement.pdf'] }
+          { isAgent: false, date: ago(1), text: 'J\'ai effectué un virement de 1 250,000 TND le 20/06/2025 vers le compte Amen Bank. Le montant a été débité mais le bénéficiaire n\'a rien reçu après 3 jours ouvrés.', attachments: [] }
         ],
         assignedTo: 'Karim Yousfi',
-        transfertTo: 'Service crédits'
+        transfertTo: ComplaintTransferService.TransferService
       },
       {
         id: '4', reference: 'REC-2025-432107',

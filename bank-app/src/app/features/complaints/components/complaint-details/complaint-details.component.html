@@ -52,6 +52,79 @@
         </div>
 
         <div class="thread-body">
+
+          <!-- DESCRIPTION INITIALE -->
+        <div class="msg msg-client">
+
+        <div class="msg-av av-client">
+
+        <i class="ti ti-user"></i>
+
+        </div>
+
+
+        <div class="msg-body">
+
+
+        <div class="msg-meta">
+
+        <strong>Vous</strong>
+
+        <span>
+        {{ complaint.dateCreated | date:'dd/MM/yyyy à HH:mm' }}
+        </span>
+
+        </div>
+
+
+
+        <div class="msg-bubble bub-client">
+
+
+        <p>
+        {{ complaint.description }}
+        </p>
+
+
+
+        @if (complaint.attachments && complaint.attachments.length > 0) {
+
+
+        <div class="msg-atts">
+
+
+        @for(att of complaint.attachments; track att.id){
+
+
+            <button
+                type="button"
+                class="att-chip"
+                (click)="downloadAttachment(att)">
+
+                <i class="ti ti-file"></i>
+
+                {{ att.fileName }}
+
+            </button>
+
+
+        }
+
+
+        </div>
+
+
+        }
+
+
+        </div>
+
+
+        </div>
+
+
+        </div>
+
           @for (msg of complaint.thread; track msg.date) {
             <div class="msg" [class.msg-agent]="msg.isAgent">
               <div class="msg-av" [class.av-agent]="msg.isAgent" [class.av-client]="!msg.isAgent">
@@ -67,9 +140,16 @@
                   @if (msg.attachments && msg.attachments.length > 0) {
                     <div class="msg-atts">
                       @for (att of msg.attachments; track att) {
-                        <span class="att-chip">
-                          <i class="ti ti-file" aria-hidden="true"></i>{{ att }}
-                        </span>
+                       <button
+                            type="button"
+                            class="att-chip"
+                            (click)="downloadAttachment(att)">
+
+                            <i class="ti ti-file"></i>
+
+                            {{ att.fileName }}
+
+                        </button>
                       }
                     </div>
                   }
@@ -86,11 +166,101 @@
               placeholder="Ajouter un commentaire ou une précision…"
               [(ngModel)]="replyText">
             </textarea>
+            @if(selectedFiles.length > 0) {
+
+            @if(selectedFiles.length > 0) {
+
+              <div class="selected-files-container">
+
+
+                <div class="selected-files-header">
+
+                  <span>
+                    <i class="ti ti-paperclip"></i>
+                    Pièces jointes ({{ selectedFiles.length }})
+                  </span>
+
+                </div>
+
+
+
+                <div class="selected-files-list">
+
+
+                  @for(file of selectedFiles; track file.name; let i = $index) {
+
+
+                    <div class="file-preview-card">
+
+
+                      <div class="file-icon">
+
+                        @if(file.type.includes('pdf')) {
+
+                          <i class="ti ti-file-type-pdf"></i>
+
+                        }
+                        @else if(file.type.includes('image')) {
+
+                          <i class="ti ti-photo"></i>
+
+                        }
+                        @else {
+
+                          <i class="ti ti-file"></i>
+
+                        }
+
+                      </div>
+
+
+
+                      <div class="file-info">
+
+                        <div class="file-name">
+                          {{ file.name }}
+                        </div>
+
+
+                        <div class="file-size">
+                          {{ file.size / 1024 | number:'1.0-0' }} KB
+                        </div>
+
+                      </div>
+
+
+
+                      <button
+                        type="button"
+                        class="remove-file-btn"
+                        (click)="removeFile(i)">
+
+                        <i class="ti ti-trash"></i>
+
+                      </button>
+
+
+                    </div>
+
+
+                  }
+
+
+                </div>
+
+
+              </div>
+
+            }}
             <div class="reply-row">
               <label class="att-btn">
                 <i class="ti ti-paperclip" aria-hidden="true"></i> Joindre un fichier
-                <input type="file" hidden />
-              </label>
+                <input 
+                type="file"
+                hidden
+                multiple
+                (change)="onFilesSelected($event)"
+                />              </label>
               <button class="btn-send" [disabled]="!replyText.trim()" (click)="sendReply()">
                 <i class="ti ti-send" aria-hidden="true"></i> Envoyer
               </button>

@@ -19,7 +19,8 @@ import {
   LogOut,
   LucideAngularModule
 } from 'lucide-angular';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -91,8 +92,76 @@ export class SidebarComponent {
       active: false
     }
   ];
+  constructor(
+    public authService: AuthService,
+    private router: Router,
+  ) {}
 
 
+  ngOnInit(){
+
+  const role =
+  this.authService.getRole();
+
+
+  if(role==='Client'){
+
+  this.navItems =
+  this.navItems.filter(item=>
+
+  [
+  '/complaints/create',
+  '/complaints/list',
+  '/profile/client',
+  '/settings',
+  '/statistics'
+
+  ]
+  .includes(item.route)
+
+  );
+
+  }
+
+
+  if(role==='Agent'){
+
+  this.navItems =
+  this.navItems.filter(item=>
+
+  [
+  '/management/complaints',
+  '/profile/agent',
+  '/settings',
+  '/statistics'
+  ]
+  .includes(item.route)
+
+  );
+
+  }
+
+
+
+  if(role==='Admin'){
+
+  this.navItems =
+  this.navItems.filter(item=>
+
+  [
+  '/admin/dashboard',
+  '/users/management',
+  '/settings',
+  '/statistics'
+  ]
+  .includes(item.route)
+
+  );
+
+  }
+
+
+}
   get initials(): string {
     return this.userName
       .split(' ')
@@ -111,5 +180,70 @@ export class SidebarComponent {
     this.pageChange.emit(selected.label);
 
   }
+
+
+  logoutUser(): void {
+
+    this.authService
+        .logoutUser()
+        .subscribe({
+
+            next:()=>{
+
+                console.log(
+                "Déconnexion réussie"
+                );
+
+
+                this.router.navigate([
+                '/auth/login'
+                ]);
+
+            },
+
+
+            error:(error)=>{
+
+                console.error(
+                "Erreur logout",
+                error
+                );
+
+
+                this.router.navigate([
+                '/auth/login'
+                ]);
+
+            }
+
+        });
+
+}
+
+goToProfile(): void {
+
+  const role = this.authService.getRole();
+
+
+  switch(role) {
+
+    case 'Agent':
+      this.router.navigate(['/profile/agent']);
+      break;
+
+
+    case 'Client':
+      this.router.navigate(['/profile/client']);
+      break;
+
+
+
+    default:
+      this.router.navigate(['/auth/login']);
+      break;
+
+  }
+
+}
 
 }

@@ -181,6 +181,214 @@ $status-colors: (
   .warn { color: var(--warn); }
 }
 
+/* ── MODAL REJECT ───────────────────────────── */
+
+.modal-overlay {
+
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+
+  background: rgba(10,20,30,.45);
+
+  backdrop-filter: blur(3px);
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  animation: fadeIn .18s ease;
+
+}
+
+
+
+.modal {
+
+  background:var(--surface);
+
+  border-radius:var(--r3);
+
+  padding:28px 28px 24px;
+
+  width:440px;
+
+  max-width:94vw;
+
+  box-shadow:var(--sh3);
+
+  animation:slideUp .2s ease;
+
+}
+
+
+
+.modal-header {
+
+  display:flex;
+
+  align-items:center;
+
+  gap:12px;
+
+  margin-bottom:12px;
+
+
+  i {
+
+    font-size:24px;
+
+  }
+
+
+  h3 {
+
+    font-size:16px;
+
+    font-weight:800;
+
+    color:var(--ink);
+
+  }
+
+}
+
+
+
+.modal-icon-reject {
+
+  color:var(--danger);
+
+}
+
+
+
+.modal-desc {
+
+  font-size:13px;
+
+  color:var(--ink-2);
+
+  line-height:1.6;
+
+  margin-bottom:16px;
+
+}
+
+
+
+.modal-textarea {
+
+  width:100%;
+
+  border:1.5px solid var(--border);
+
+  border-radius:var(--r);
+
+  padding:10px 13px;
+
+  font-size:13px;
+
+  color:var(--ink);
+
+  background:var(--surface-2);
+
+  resize:none;
+
+  margin-bottom:16px;
+
+
+  &:focus {
+
+    outline:none;
+
+    border-color:var(--gold);
+
+  }
+
+
+  &::placeholder {
+
+    color:var(--ink-3);
+
+  }
+
+}
+
+
+
+.modal-actions {
+
+  display:flex;
+
+  justify-content:flex-end;
+
+  gap:10px;
+
+}
+
+
+
+.modal-cancel {
+
+  padding:9px 20px;
+
+  border-radius:var(--r);
+
+  border:1.5px solid var(--border);
+
+  background:var(--surface);
+
+  font-size:13px;
+
+  font-weight:600;
+
+  color:var(--ink-2);
+
+
+  &:hover {
+
+    border-color:var(--border-2);
+
+  }
+
+}
+
+
+
+.modal-confirm {
+
+  padding:9px 22px;
+
+  border-radius:var(--r);
+
+  border:none;
+
+  font-size:13px;
+
+  font-weight:700;
+
+  color:white;
+
+
+  &:disabled {
+
+    opacity:.4;
+
+    cursor:not-allowed;
+
+  }
+
+}
+
+
+
+.modal-confirm.btn-reject {
+
+  background:var(--danger);
+
+}
+
 /* ── RESPONSIVE ─────────────────────────────── */
 
 @media (max-width: 900px) {

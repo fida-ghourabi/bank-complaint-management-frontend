@@ -16,6 +16,8 @@ import { Complaint } from '../../../../shared/models/complaint.model';
 
 import { CATEGORIES } from '../../../../shared/data/categories.data';
 import { MOCK_COMPLAINTS } from '../../../../shared/data/mock-complaints.data';
+import { ComplaintService } from '../../services/complaint.service';
+import { ComplaintDetailsMapper } from '../../../../shared/mappers/complaint-details.mapper';
 
 
 /* ── COMPONENT ────────────────────────────────────── */
@@ -57,14 +59,47 @@ export class ComplaintsListComponent implements OnInit {
   readonly categories = CATEGORIES;
   readonly ComplaintStatus = ComplaintStatus;
  
-  constructor(private router: Router) {}
+  constructor(private router: Router, private complaintService:ComplaintService) {}
  
   ngOnInit(): void {
-    setTimeout(() => {
-      this.complaints = MOCK_COMPLAINTS;
-      this.refresh();
-      this.loading = false;
-    }, 700);
+   this.complaintService
+  .getMyComplaints()
+  .subscribe({
+
+  next:(data)=>{
+
+
+  this.complaints=data;
+
+
+  this.refresh();
+
+
+  this.loading=false;
+
+
+  },
+
+
+  error:(error)=>{
+
+
+  console.error(
+  "Erreur chargement réclamations",
+  error
+  );
+
+
+  this.loading=false;
+
+
+  }
+
+
+  });
+
+
+
   }
  
   /* ── FILTERS ──────────────────────────────────── */
@@ -132,9 +167,45 @@ export class ComplaintsListComponent implements OnInit {
   /* ── DETAIL ───────────────────────────────────── */
  
   openDetail(item: Complaint): void {
-    item.unread = false;
-    this.detail = item;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    this.complaintService
+    .getComplaintDetails(item.id)
+
+    .subscribe({
+
+    next:(complaint)=>{
+
+
+    this.detail = complaint;;
+    console.log("detail",this.detail);
+
+
+    this.detail.unread=false;
+
+
+    },
+
+
+    error:(error)=>{
+
+
+    console.error(
+    "Erreur récupération détail",
+    error
+    );
+
+
+    }
+
+
+    });
+
+
+    window.scrollTo({
+    top:0,
+    behavior:'smooth'
+    });
+
+
   }
  
   closeDetail(): void {

@@ -6,6 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { MOCK_STATS } from '../../data/mock-stats.data';
 import { AgentUser } from '../../../../shared/models/agent-user.model';
 import { MOCK_PROFILE } from '../../data/mock-profile-agent.data';
+import { ProfileService } from '../../services/profile.service';
 
 
 
@@ -39,17 +40,76 @@ export class AgentProfileComponent implements OnInit {
 
   saveSuccess = false;
 
+  constructor(
+ private profileService:ProfileService
+){}
+
   get initials(): string {
     return (this.profile?.name ?? '?')
       .split(' ').map(p => p.charAt(0)).join('').slice(0, 2).toUpperCase();
   }
 
   ngOnInit(): void {
-    setTimeout(() => {
-      this.profile = MOCK_PROFILE;
-      this.stats   = MOCK_STATS;
-      this.loading = false;
-    }, 550);
+     this.profileService
+    .getAgentProfile()
+    .subscribe({
+
+    next:(data)=>{
+
+
+    this.profile={
+
+    ...data,
+
+    name:
+    data.firstName + ' ' + data.lastName,
+
+    phone:
+    data.phoneNumber,
+
+    poste:
+    data.position,
+
+    dateJoined:
+    data.createdAt
+
+    };
+
+
+    this.stats={
+
+    traitees:data.processedComplaints,
+
+    enCours:data.inProgressComplaints,
+
+    enRetard:data.overdueComplaints,
+
+    tauxResolution:data.resolutionRate
+
+    };
+
+
+    this.loading=false;
+
+    console.log("Agent profile reçu :", data);
+    },
+
+
+    error:(err)=>{
+
+    console.error(
+    "Erreur chargement profil agent",
+    err
+    );
+
+    this.loading=false;
+
+    }
+
+
+    });
+
+
   }
 
   /* ── EDITION INFOS PERSONNELLES ───────────────── */
@@ -65,34 +125,192 @@ export class AgentProfileComponent implements OnInit {
   }
 
   saveProfile(): void {
-    if (!this.formProfile.name.trim() || !this.formProfile.email.trim()) return;
-    this.profile = { ...this.formProfile };
-    this.editMode = false;
-    this.saveSuccess = true;
-    setTimeout(() => this.saveSuccess = false, 3500);
+    const names =
+    this.formProfile.name.split(' ');
+
+
+
+    const request={
+
+
+    FirstName:
+    names[0],
+
+
+    LastName:
+    names.slice(1).join(' '),
+
+
+    Email:
+    this.formProfile.email,
+
+
+    PhoneNumber:
+    this.formProfile.phone
+
+
+    };
+
+   console.log(request);
+   
+   console.log("ID envoyé :", this.profile.id);
+   console.log(JSON.stringify(request));
+    this.profileService
+    .updateAgentProfile(
+    this.profile.id,
+    request
+    )
+    .subscribe({
+
+    next:()=>{
+
+
+    this.profile={
+    ...this.formProfile
+    };
+
+
+    this.editMode=false;
+
+
+    this.saveSuccess=true;
+
+
+    },
+
+
+    error:(err)=>{
+
+    console.error(
+    "Erreur update agent",
+    err
+    );
+
+    }
+
+
+    });
+
   }
 
   /* ── SECURITE / MOT DE PASSE ──────────────────── */
 
   savePwd(): void {
+   
     this.pwdError = '';
+    this.pwdSuccess = false;
 
-    if (!this.pwd.current || !this.pwd.next || !this.pwd.confirm) {
-      this.pwdError = 'Merci de remplir tous les champs.';
-      return;
-    }
-    if (this.pwd.next.length < 8) {
-      this.pwdError = 'Le nouveau mot de passe doit contenir au moins 8 caractères.';
-      return;
-    }
-    if (this.pwd.next !== this.pwd.confirm) {
-      this.pwdError = 'La confirmation ne correspond pas au nouveau mot de passe.';
+
+    if(
+      !this.pwd.current ||
+      !this.pwd.next ||
+      !this.pwd.confirm
+    ){
+
+      this.pwdError =
+      'Merci de remplir tous les champs.';
+
       return;
     }
 
-    // Ici : appel API de changement de mot de passe
-    this.pwd = { current: '', next: '', confirm: '' };
-    this.pwdSuccess = true;
-    setTimeout(() => this.pwdSuccess = false, 3500);
+
+
+    if(this.pwd.next.length < 8){
+
+      this.pwdError =
+      'Le nouveau mot de passe doit contenir au moins 8 caractères.';
+
+      return;
+    }
+
+
+
+    if(this.pwd.next !== this.pwd.confirm){
+
+      this.pwdError =
+      'La confirmation ne correspond pas au nouveau mot de passe.';
+
+      return;
+    }
+
+
+
+    const request = {
+
+      OldPassword:
+      this.pwd.current,
+
+
+      NewPassword:
+      this.pwd.next,
+
+
+      ConfirmPassword:
+      this.pwd.confirm
+
+    };
+
+
+
+    console.log(
+      "Change password request :",
+      request
+    );
+
+
+
+    this.profileService
+    .changeAgentPassword(request)
+    .subscribe({
+
+      next:()=>{
+
+
+        this.pwdSuccess = true;
+
+
+        this.pwd = {
+          current:'',
+          next:'',
+          confirm:''
+        };
+
+
+        setTimeout(()=>{
+
+          this.pwdSuccess=false;
+
+        },3500);
+
+
+      },
+
+
+      error:(err)=>{
+
+
+        console.error(
+          "Erreur changement mot de passe",
+          err
+        );
+
+
+        if(err.error?.message){
+
+          this.pwdError =
+          err.error.message;
+
+        }
+        else{
+
+          this.pwdError =
+          "Erreur lors du changement du mot de passe.";
+
+        }
+
+
+      }
+
+    });
   }
 }

@@ -16,6 +16,7 @@ import { MOCK_COMPLAINTS } from '../../../../shared/data/mock-complaints.data';
 import { AgentStat }    from '../../models/agent-stat.model';
 import { CategoryStat } from '../../models/category-stat.model';
 import { FilterAdmin } from '../../enums/admin-filter.enum';
+import { ComplaintService } from '../../../complaints/services/complaint.service';
 /* ── TYPES LOCAUX ─────────────────────────────────── */
 
 
@@ -61,8 +62,8 @@ export class DashboardAdminComponent implements OnInit {
   page     = 1;
   pageSize = 4;
 
-  adminName     = 'Amine Cherni';
-  adminInitials = 'AC';
+  adminName     = '';
+  adminInitials = '';
 
   readonly categories      = CATEGORIES;
   readonly ComplaintStatus = ComplaintStatus;
@@ -72,18 +73,53 @@ export class DashboardAdminComponent implements OnInit {
   categoryStats: CategoryStat[] = [];
   agentNames:    string[]       = [];
 
+
+  constructor(
+  private complaintService: ComplaintService
+) {}
+
   get totalPages() { return Math.ceil(this.filtered.length / this.pageSize) || 1; }
   get pageNums()   { return Array.from({ length: this.totalPages }, (_, i) => i + 1); }
 
-  ngOnInit(): void {
-    setTimeout(() => {
-      this.complaints = MOCK_COMPLAINTS;
-      this.buildAgentStats();
-      this.buildCategoryStats();
-      this.refresh();
-      this.loading = false;
-    }, 650);
-  }
+ngOnInit(): void {
+
+this.adminName = localStorage.getItem('user_full_name') || '';
+  const names = this.adminName.split(' ');
+  this.adminInitials =
+         names
+        .map(n => n.charAt(0))
+        .join('')
+        .substring(0, 2)
+        .toUpperCase();
+
+ this.loading = true;
+
+ this.complaintService.getAllComplaints()
+ .subscribe({
+   next: (data)=>{
+
+     this.complaints = data;
+     console.log("Réclamations admin chargées", this.complaints); 
+     this.buildAgentStats();
+     this.buildCategoryStats();
+
+     this.refresh();
+
+     this.loading = false;
+   },
+
+   error:(err)=>{
+     console.error(
+       "Erreur chargement réclamations admin",
+       err
+     );
+
+     this.loading=false;
+   }
+
+ });
+
+}
 
   /* ── STATS BUILDERS ───────────────────────────── */
 
@@ -200,6 +236,8 @@ export class DashboardAdminComponent implements OnInit {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+
+  
   /* ── COUNTS ───────────────────────────────────── */
 
   count(s: ComplaintStatus): number {
@@ -217,8 +255,30 @@ export class DashboardAdminComponent implements OnInit {
   /* ── DETAIL ───────────────────────────────────── */
 
   openDetail(item: Complaint): void {
-    this.detail = item;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    
+ this.complaintService
+ .getComplaintDetails(item.id)
+ .subscribe({
+
+   next:(detail)=>{
+
+     this.detail = detail;
+     console.log("Détail plainte chargé", this.detail);
+     window.scrollTo({
+       top:0,
+       behavior:'smooth'
+     });
+
+   },
+
+   error:(err)=>{
+     console.error(
+       "Erreur détail plainte",
+       err
+     );
+   }
+
+ });
   }
 
   closeDetail(): void {

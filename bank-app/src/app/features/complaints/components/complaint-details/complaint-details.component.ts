@@ -13,6 +13,9 @@ import { CategoryOption }    from '../../../../shared/models/category-option.mod
 import { CATEGORIES }        from '../../../../shared/data/categories.data';
 import { NORMALFLOW }        from '../../../../shared/constants/normalFlow.constants';
 import { STATUS_ORDER }      from '../../../../shared/constants/statusOrder.constants';
+import { Attachment } from '../../../../shared/models/attachment.model';
+import { AttachmentService } from '../../services/attachment.service';
+import { MessageService } from '../../services/message.service';
 
 @Component({
   selector:    'app-complaint-details',
@@ -34,8 +37,9 @@ export class ComplaintDetailsComponent implements OnChanges {
 
   private readonly normalFlow  = NORMALFLOW;
   private readonly statusOrder = STATUS_ORDER;
-
+  selectedFiles:File[]=[];
   replyText = '';
+  constructor(  private attachmentService:AttachmentService,private messageService:MessageService) {}
 
   ngOnChanges(): void {
     this.replyText = '';
@@ -60,18 +64,116 @@ export class ComplaintDetailsComponent implements OnChanges {
     }));
   }
 
+
+  downloadAttachment(att: Attachment): void {
+
+  this.attachmentService
+      .download(att.id)
+      .subscribe({
+
+        next: (blob) => {
+
+          const url = window.URL.createObjectURL(blob);
+
+          const link = document.createElement('a');
+
+          link.href = url;
+
+          link.download = att.fileName;
+
+          link.click();
+
+          window.URL.revokeObjectURL(url);
+        },
+
+        error: err => {
+          console.error('Erreur téléchargement', err);
+        }
+
+      });
+
+}
+
+
+onFilesSelected(event:any){
+
+
+const files =
+event.target.files;
+
+
+this.selectedFiles =
+Array.from(files);
+
+
+}
+
   /* ── REPLY ──────────────────────────────────── */
 
-  sendReply(): void {
-    if (!this.replyText.trim()) return;
-    this.complaint.thread.push({
-      isAgent: false,
-      text:    this.replyText.trim(),
-      date:    new Date()
-    });
-    this.replyText = '';
-  }
+sendReply():void{
 
+
+if(!this.replyText.trim())
+return;
+
+
+
+this.messageService
+.createMessage(
+this.complaint.id,
+this.replyText,
+this.selectedFiles
+)
+.subscribe({
+
+next:(message)=>{
+
+console.log('Message créé', message);
+
+this.complaint.thread.push({
+
+isAgent:false,
+
+text:message.content,
+
+date:new Date(message.createdAt),
+
+attachments:
+message.attachments ?? []
+
+});
+
+
+this.replyText='';
+
+this.selectedFiles=[];
+
+
+
+},
+
+
+error:(err)=>{
+
+console.error(
+"Erreur création message",
+err
+);
+
+}
+
+
+});
+
+
+}
+
+
+removeFile(index: number): void {
+
+  this.selectedFiles.splice(index,1);
+
+}
   /* ── HELPERS ────────────────────────────────── */
 
   isLate(c: Complaint): boolean {
