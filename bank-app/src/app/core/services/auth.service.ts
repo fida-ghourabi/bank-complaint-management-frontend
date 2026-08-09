@@ -1,9 +1,11 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { HttpClient } from '@angular/common/http';
+import { inject, PLATFORM_ID } from '@angular/core';
 import {  Observable, tap, catchError, throwError, of } from 'rxjs';
 import { LoginRequest } from '../../features/auth/models/login-request.model';
 import { LoginResponse } from '../../features/auth/models/login-response.model';
+import { isPlatformBrowser } from '@angular/common';
 
 @Injectable({
   providedIn: 'root'
@@ -11,7 +13,7 @@ import { LoginResponse } from '../../features/auth/models/login-response.model';
 export class AuthService {
 
 private apiUrl = environment.apiUrl + '/Auth';
-
+private platformId = inject(PLATFORM_ID);
 
   constructor(private http:HttpClient) { }
 
@@ -23,18 +25,20 @@ private apiUrl = environment.apiUrl + '/Auth';
 
 }
 
-
+private get isBrowser(): boolean {
+    return isPlatformBrowser(this.platformId);
+}
 
 // ===============================
 // Récupérer JWT
 // ===============================
 
 getToken():string|null{
+    if (!isPlatformBrowser(this.platformId)) {
+        return null;
+    }
 
-return localStorage.getItem(
-'access_token'
-);
-
+    return localStorage.getItem('access_token');
 }
 
 
@@ -47,10 +51,11 @@ return localStorage.getItem(
 
 getRefreshToken():string|null{
 
-return localStorage.getItem(
-'refresh_token'
-);
+    if (!isPlatformBrowser(this.platformId)) {
+        return null;
+    }
 
+    return localStorage.getItem('refresh_token');
 }
 
 
@@ -97,7 +102,7 @@ refreshToken
 logout(): Observable<void>{
 
 const refreshToken =
-localStorage.getItem('refresh_token');
+this.getRefreshToken();
 
 return this.http.post<void>(
 `${this.apiUrl}/logout`,
@@ -111,7 +116,7 @@ refreshToken
 logoutUser(): Observable<any> {
 
     const refreshToken =
-        localStorage.getItem('refresh_token');
+        this.getRefreshToken();
 
 
     if (!refreshToken) {
@@ -149,6 +154,9 @@ saveAuthentication(
 response:LoginResponse
 ){
 
+ if (!isPlatformBrowser(this.platformId)) {
+        return;
+    }
 
 localStorage.setItem(
 'access_token',
@@ -204,10 +212,11 @@ response.expiration
 getRole():string|null{
 
 
-return localStorage.getItem(
-'user_role'
-);
+    if (!isPlatformBrowser(this.platformId)) {
+        return null;
+    }
 
+    return localStorage.getItem('user_role');
 
 }
 
