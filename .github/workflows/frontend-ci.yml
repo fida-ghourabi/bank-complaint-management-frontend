@@ -39,7 +39,7 @@ jobs:
           docker build \
             -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }} \
             -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest \
-            .
+            ./bank-app
 
       - name: Push Docker image
         if: github.event_name == 'push'
