@@ -179,7 +179,7 @@ export class ComplaintsListComponent implements OnInit {
     console.log("detail",this.detail);
 
 
-    this.detail.unread=false;
+    //this.detail.unread=false;
 
 
     },

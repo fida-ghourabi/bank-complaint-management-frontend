@@ -27,7 +27,6 @@ export interface Complaint {
   attachments?:  Attachment[];
   files:            number;
   financialAmount?: number;
-  unread?:          boolean;
   closed?:          boolean;
   rejectionReason?: string;
   thread:           ThreadMessage[];

@@ -143,17 +143,7 @@ input,select{font-family:inherit}
 .rcard-subject-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;min-width:0}
 .rcard-subject{font-size:14px;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 
-.unread-pip{
-  display:inline-flex;align-items:center;justify-content:center;
-  width:22px;height:22px;border-radius:50%;flex-shrink:0;
-  background:var(--info-bg);border:1.5px solid var(--info-bd);
-  color:var(--info);position:relative;cursor:default;
-  i{font-size:13px}
-  &::after{
-    content:'';position:absolute;top:-2px;right:-2px;width:7px;height:7px;border-radius:50%;
-    background:var(--info);border:2px solid var(--surface);
-  }
-}
+
 
 .rcard-meta{
   display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--ink-3);

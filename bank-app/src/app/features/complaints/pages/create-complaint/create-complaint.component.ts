@@ -529,6 +529,6 @@ export class CreateComplaintComponent implements OnInit, OnDestroy {
   }
 
   onGoToList(): void {
-    this.router.navigate(['/complaints']);
+    this.router.navigate(['/complaints/list']);
   }
 }

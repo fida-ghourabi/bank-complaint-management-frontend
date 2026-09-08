@@ -110,7 +110,6 @@ static fromDto(dto: ComplaintDetailsApiDto): Complaint {
       // Status flags
       // ======================
 
-      unread:false,
 
 
       closed:

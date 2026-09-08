@@ -33,7 +33,7 @@ export const MOCK_COMPLAINTS: Complaint[] = [{
         channel: ComplaintChannel.MOBILE, account: 'Compte courant ****4587', card: 'Visa Classic ****1234',
         dateCreated: ago(2), dateIncident: ago(3), timeIncident: '14:30',
         slaDueDate: sla(ago(2), ComplaintPriority.CRITICAL),
-        files: 2, financialAmount: 89.000, unread: true,
+        files: 2, financialAmount: 89.000, 
         thread: [
           { isAgent: false, date: ago(2), text: 'Un débit de 89,000 TND a été prélevé le 22/06 que je ne reconnais pas. Je n\'ai effectué aucun achat ce jour-là. Je demande une opposition et un remboursement immédiat.', attachments: [] },
           { isAgent: true,  date: ago(1), text: 'Bonjour, nous avons bien reçu votre réclamation. Une opposition a été émise sur votre carte. Notre service fraude est en cours d\'investigation. Nous reviendrons vers vous sous 48h avec les conclusions.' }
@@ -53,7 +53,7 @@ export const MOCK_COMPLAINTS: Complaint[] = [{
         channel: ComplaintChannel.CALL_CENTER, account: 'Compte courant ****4587',
         dateCreated: ago(3), dateIncident: ago(20), timeIncident: '10:00',
         slaDueDate: sla(ago(3), ComplaintPriority.URGENT),
-        files: 2, financialAmount: 440.000, unread: true,
+        files: 2, financialAmount: 440.000,
         thread: [
           { isAgent: false, date: ago(3), text: 'L\'échéance de mon crédit immobilier (440,000 TND) a été prélevée deux fois le 05/06/2025. Je demande le remboursement immédiat du montant prélevé en double.', attachments: [] },
           { isAgent: true,  date: ago(2), text: 'Nous avons bien reçu votre réclamation et constatons effectivement le double prélèvement. Le remboursement de 440,000 TND sera effectué sous 24 à 48 heures ouvrées.' }
@@ -72,7 +72,7 @@ export const MOCK_COMPLAINTS: Complaint[] = [{
         channel: ComplaintChannel.WEB, account: 'Compte courant ****4587', numeroClient: 'CC-4587',
         dateCreated: ago(1), dateIncident: ago(5), timeIncident: '15:45',
         slaDueDate: sla(ago(1), ComplaintPriority.URGENT),
-        files: 1, financialAmount: 1250.000, unread: false,
+        files: 1, financialAmount: 1250.000,
         thread: [
           { isAgent: false, date: ago(1), text: 'J\'ai effectué un virement de 1 250,000 TND le 20/06/2025 vers le compte Amen Bank. Le montant a été débité mais le bénéficiaire n\'a rien reçu après 3 jours ouvrés.', attachments: [] }
         ],
@@ -90,7 +90,7 @@ export const MOCK_COMPLAINTS: Complaint[] = [{
         channel: ComplaintChannel.MOBILE, account: 'Compte courant ****4587', card: 'Visa Classic ****1234', numeroClient: 'CC-4587',
         dateCreated: ago(5), dateIncident: ago(5), timeIncident: '10:00',
         slaDueDate: sla(ago(5), ComplaintPriority.NORMAL),
-        files: 1, unread: false,
+        files: 1, 
         thread: [
           { isAgent: false, date: ago(5), text: 'Depuis 5 jours, ma carte est refusée sur tous les sites e-commerce. Le paiement en magasin fonctionne. J\'ai vérifié le plafond internet — il est à jour.' },
           { isAgent: true,  date: ago(4), text: 'Bonjour, il est possible que le service 3D Secure nécessite une mise à jour de votre numéro de téléphone. Pouvez-vous confirmer que votre numéro est actif pour recevoir les OTP ?' },
@@ -111,7 +111,7 @@ export const MOCK_COMPLAINTS: Complaint[] = [{
         channel: ComplaintChannel.MOBILE, account: 'Compte courant ****4587',
         dateCreated: ago(7), dateIncident: ago(7), timeIncident: '10:00',
         slaDueDate: sla(ago(7), ComplaintPriority.NORMAL),
-        files: 1, unread: false, closed: true,
+        files: 1,  closed: true,
         thread: [
           { isAgent: false, date: ago(7), text: 'Depuis la mise à jour v4.2.1, impossible de me connecter. Message "Erreur de certificat SSL" à chaque tentative.' },
           { isAgent: true,  date: ago(5), text: 'Nous avons identifié un problème de certificat suite à la mise à jour. Un correctif a été déployé. Pouvez-vous vider le cache et réessayer ?' },
@@ -133,7 +133,7 @@ export const MOCK_COMPLAINTS: Complaint[] = [{
         channel: ComplaintChannel.AGENCY, account: 'Compte courant ****4587',
         dateCreated: ago(14), dateIncident: ago(14), timeIncident: '10:00',
         slaDueDate: sla(ago(14), ComplaintPriority.NORMAL),
-        files: 0, financialAmount: 18.500, unread: false, closed: true,
+        files: 0, financialAmount: 18.500, closed: true,
         thread: [
           { isAgent: false, date: ago(14), text: 'Des frais de 18,500 TND ont été prélevés sans notification. Je demande un remboursement.' },
           { isAgent: true,  date: ago(12), text: 'Ces frais correspondent à la révision tarifaire du 01/01/2025. En geste commercial, nous remboursons ce trimestre.' },
@@ -154,7 +154,7 @@ export const MOCK_COMPLAINTS: Complaint[] = [{
         channel: ComplaintChannel.ATM, account: 'Compte courant ****4587', card: 'Visa Classic ****1234',
         dateCreated: ago(15), dateIncident: ago(15), timeIncident: '14:30',
         slaDueDate: sla(ago(15), ComplaintPriority.URGENT),
-        files: 0, unread: false, closed: true,
+        files: 0,  closed: true,
         rejectionReason: 'Après vérification, la carte a été retenue suite à 3 saisies incorrectes du code PIN, conformément aux conditions générales d\'utilisation (art. 12.4). Une nouvelle carte vous a été adressée par courrier le 12/06/2025. Ce dossier ne peut pas faire l\'objet d\'un remboursement.',
         thread: [
           { isAgent: false, date: ago(15), text: 'Ma carte Visa a été avalée par le DAB de l\'agence Lac 2 aujourd\'hui à 14h30. Je n\'ai pas saisi de mauvais code. Merci de me la restituer ou d\'en émettre une nouvelle.' },

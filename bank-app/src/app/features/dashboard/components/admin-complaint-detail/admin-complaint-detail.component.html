@@ -34,6 +34,7 @@
       </div>
 
       <!-- BARRE D'ACTIONS ADMIN : réaffectation, transfert, priorité, statut -->
+      @if (complaint.status !== ComplaintStatus.CLOTUREE && complaint.status !== ComplaintStatus.REJETEE) {
       <div class="actions-bar">
         <span class="actions-label"><i class="ti ti-shield-lock" aria-hidden="true"></i>Actions administrateur</span>
 
@@ -121,7 +122,7 @@
         }
       </div>
 
-      
+      }
       <!-- REJECTION BANNER -->
       @if (complaint.status === ComplaintStatus.REJETEE) {
         <div class="rej-banner">

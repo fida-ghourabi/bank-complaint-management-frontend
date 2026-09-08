@@ -30,5 +30,4 @@ export interface ComplaintCreatedResponse {
 
   updatedAt: string;
 
-  unread: boolean;
 }

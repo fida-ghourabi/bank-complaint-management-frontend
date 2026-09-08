@@ -78,19 +78,8 @@ export class SidebarComponent {
       active: false
     },
 
-    {
-      label: 'Statistiques',
-      icon: BarChart3,
-      route: '/statistics',
-      active: false
-    },
-
-    {
-      label: 'Paramètres',
-      icon: Settings,
-      route: '/settings',
-      active: false
-    }
+ 
+  
   ];
   constructor(
     public authService: AuthService,
@@ -113,8 +102,7 @@ export class SidebarComponent {
   '/complaints/create',
   '/complaints/list',
   '/profile/client',
-  '/settings',
-  '/statistics'
+
 
   ]
   .includes(item.route)
@@ -132,8 +120,7 @@ export class SidebarComponent {
   [
   '/management/complaints',
   '/profile/agent',
-  '/settings',
-  '/statistics'
+
   ]
   .includes(item.route)
 
@@ -151,8 +138,7 @@ export class SidebarComponent {
   [
   '/admin/dashboard',
   '/users/management',
-  '/settings',
-  '/statistics'
+
   ]
   .includes(item.route)
 
@@ -228,11 +214,13 @@ goToProfile(): void {
   switch(role) {
 
     case 'Agent':
+      this.pageChange.emit('Mon profil');
       this.router.navigate(['/profile/agent']);
       break;
 
 
     case 'Client':
+      this.pageChange.emit('Mon profil');
       this.router.navigate(['/profile/client']);
       break;
 

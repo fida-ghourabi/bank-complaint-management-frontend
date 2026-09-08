@@ -68,7 +68,6 @@ describe('ComplaintService', () => {
       expect(complaints[0].clientName).toBe('Test Client');
       expect(complaints[0].assignedAgentId).toBe('agent-1');
       expect(complaints[0].assignedTo).toBe('Test Agent');
-      expect(complaints[0].unread).toBeTrue();
 
       expect(complaints[0].dateCreated).toEqual(
         new Date('2026-09-05T10:00:00')

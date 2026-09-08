@@ -69,7 +69,6 @@ financialAmount:undefined,
 
 
 
-unread:dto.unread,
 
 
 closed:false,

@@ -32,7 +32,8 @@
           class="menu-item"
           [attr.title]="collapsed ? item.label : null"
           [routerLink]="item.route"
-          routerLinkActive="active">
+          routerLinkActive="active"
+          (click)="setActive(item)">
           <lucide-icon [img]="item.icon"></lucide-icon>
 
           @if (!collapsed) {
