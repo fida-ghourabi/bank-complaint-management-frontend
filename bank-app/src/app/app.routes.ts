@@ -1,4 +1,4 @@
-import { Routes } from '@angular/router';
+import { Routes, Router } from '@angular/router';
 import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
 import { authGuard } from './core/guards/auth.guard';
 import { roleGuard } from './core/guards/role.guard';
@@ -18,7 +18,7 @@ export const routes: Routes = [
                 .then(m => m.AUTH_ROUTES)
     },
     
-
+    
 // ===========================
 // ESPACE CONNECTE
 // ===========================
