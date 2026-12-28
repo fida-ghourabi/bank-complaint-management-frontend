@@ -424,3 +424,5 @@ On a `push` to `main`, the workflow:
 6. commits and pushes the infrastructure change.
 
 The workflow uses `GITHUB_TOKEN` for GHCR and `INFRA_REPO_TOKEN` to access the infrastructure repository. These secrets must be configured in the repository's GitHub settings.
+
+
